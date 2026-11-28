@@ -2,67 +2,64 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this directory.
 
+## Template
+
+The thesis uses the Technion `iitthesis` template (https://github.com/eyalroz/technion-iit-thesis), copied into this folder at upstream commit `93638a9` (no submodule). `README-template.md` is the upstream README. The compiled thesis itself also documents the template.
+
+- `misc/iitthesis.cls` and `misc/iitthesis-extra.sty` are upstream files. Do not edit them unless there is no other way. If you do, list the change below, so that a later manual diff against upstream stays possible.
+- Local edits to upstream files: `.latexmkrc` (output in `build/` instead of `aux/`, and it creates the `build/` subfolders needed by `\include`).
+- Page layout, chapter and figure numbering, the title pages, the abbreviations list and the bibliography placement come from the class. Do not override them in `misc/my-thesis-specific.tex`.
+
 ## Directory Layout
 
-- `thesis.tex` — main document entry point; inputs all chapter files and the preamble
-- `acronyms.tex` — `\newacronym` definitions; loaded in the preamble of `thesis.tex`
-- `references.bib` — BibTeX database for `biblatex`/`biber`
-- `figures/` — standalone TikZ/CircuiTikZ source files (e.g. `differential_t2_readout.tex`)
-- `build/` — all build artifacts (PDF, DOCX, PNG, aux, log, …); gitignored
-- `pdf_to_png.py` — converts a figure PDF to a tight-cropped PNG via Ghostscript; no extra pip deps
+- `thesis.tex` — main file: class options (`MSc,with-ethics-statement`), front-matter inputs, `\include` of the chapters
+- `misc/thesis-fields.tex` — title, author, supervisor, discipline, dates, ethics and publication fields (English and Hebrew)
+- `misc/my-thesis-specific.tex` — packages and macros of this thesis; `misc/my-general.tex` — general macros (template default)
+- `front/abstract.tex` — `\abstractEnglish{}` (200–500 words) and `\abstractHebrew{}` (extended abstract, 500–2000 words)
+- `front/abbrevs.tex` — acronyms (see below)
+- `front/personal-acks.tex` — acknowledgements (printed only without the `beforeDefense` option)
+- `front/pubinfo.bib` — the author's publications, listed on the title pages (currently empty; the publication fields in `thesis-fields.tex` are empty, so the lists are omitted)
+- `main/` — one file per chapter: `intro`, `method`, `results`, `conclusion`; `matching_transistor_pair` is a draft chapter, commented out in `thesis.tex`
+- `back/references.bib` — main bibliography (biblatex/biber)
+- `graphics/` — standalone TikZ/CircuiTikZ figure sources
+- `reports/readout/` — separate readout report (pdfLaTeX, its own `.latexmkrc`; not part of the thesis)
+- `tools/pdf_to_png.py` — crops a PDF and renders it to PNG via Ghostscript (currently unused, kept for later)
+- `build/` — all build output (gitignored), also in `reports/readout/build/`
 
 ## Build Commands
 
-Run from the project root with `-C`, or `cd` into this directory first.
-
 ```bash
-# From project root
-make -C thesis
-
-# Targets
-make                # Build build/thesis.pdf + build/thesis.docx (full thesis)
-make thesis-pdf     # Build build/thesis.pdf only
-make thesis-docx    # Build build/thesis.docx only (via pandoc)
-make readout        # Build build/readout.pdf + build/readout.docx
-make readout-pdf    # Build build/readout.pdf only
-make readout-docx   # Build build/readout.docx only (via pandoc)
-make clean          # Remove build/ entirely
+cd thesis && latexmk thesis                  # → build/thesis.pdf (XeLaTeX + biber + makeglossaries, as many passes as needed)
+cd thesis && latexmk -pvc thesis             # rebuild on every save
+cd thesis && latexmk -C thesis               # clean
+cd thesis/reports/readout && latexmk readout # → build/readout.pdf
+cd thesis/reports/readout && pandoc readout.tex -o build/readout.docx
 ```
 
-## How the Build Works
+All settings are in `.latexmkrc`. Without a terminal, add `-interaction=nonstopmode`: on an error XeLaTeX otherwise waits for input. Requirements: XeLaTeX (`texlive-xetex`), `latexmk` (`texlive-binextra`), `bidi` (`texlive-langarabic`), Culmus fonts (AUR `culmus`). Paths in `.tex` files are relative to `thesis/`.
 
-The thesis build sequence is:
-1. `pdflatex thesis.tex` — first pass, generates `build/thesis.bcf` (for biber) and `build/thesis.acn` (for glossaries)
-2. `biber build/thesis` — resolves bibliography, writes `build/thesis.bbl`
-3. `makeglossaries -d build thesis` — processes acronyms, writes `build/thesis.acr`
-4. `pdflatex thesis.tex` × 2 — final passes to resolve all cross-references
+Known warnings that need no action: ``requested document class `misc/iitthesis'``, ``Label `refsection:1' multiply defined`` (template), `biblatex: Language 'hebrew' not supported`, and the `…/b/sc` font substitutions.
 
 ## Acronyms
 
-Defined in `acronyms.tex` using `\newacronym{key}{SHORT}{Long form}`. Loaded via `\input{acronyms.tex}` in the preamble of `thesis.tex`. In text, use `\gls{key}` — first use expands to "Long form (SHORT)", subsequent uses print "SHORT". All defined acronyms are forced into the printed list via `\glsaddall` regardless of whether they appear in the text.
+Defined in `front/abbrevs.tex` as `\newacronym[category=notation-category,description={}]{key}{SHORT}{Long form}`:
+- `category=notation-category` is required for the entry to appear in "Notation and Abbreviations".
+- `description={}` prevents the long form from being printed twice; put a real description there if one is wanted.
 
-## Formatting Preferences (user-confirmed)
+In the text, use `\gls{key}`: the first use expands to "Long form (SHORT)", later uses print "SHORT". Only acronyms used in the text are listed (template default; the class option `keep-unused-abbrevs` is not used).
 
-- **Page geometry**: `left=2.5cm, right=2.5cm, top=2.5cm, bottom=3cm` (A4) — set globally in `thesis.tex` via `geometry` package.
-- **Section numbering**: OFF — `\setcounter{secnumdepth}{0}` in `thesis.tex`. Sections appear in TOC but without numbers.
-- **Figure numbering**: Simple integers (1, 2, 3) — `\renewcommand{\thefigure}{\arabic{figure}}` in `thesis.tex`; NOT the chapter-prefixed `0.1` form from report class.
-- **List of Figures format**: `Figure N: Title ... page` — via `tocloft` package in `thesis.tex` using `\cftfigpresnum{Figure~}` and `\cftfigaftersnum{: }`. Always provide a short LoF title with `\caption[Short title]{Long caption}`.
-- **Wide figures**: Use `\begin{sidewaysfigure}[p]` (from `rotating` package) with `\includegraphics[width=\textheight]{...}` so the figure fills the landscape page. This is the correct approach for the LIA schematic and any other figure wider than ~15 cm.
-- **Acronym table**: Each entry on a single line — `\newgeometry{left=1.5cm, right=1.5cm}` + `\setlength{\glsdescwidth}{\dimexpr\textwidth-3.5cm\relax}` wraps the `\printglossary` call; `\restoregeometry` follows immediately after.
-- **TikZ figure font**: Standalone documents use `\documentclass[tikz, border=24pt, 12pt]{standalone}` (12 pt base). Block nodes use `font=\large`; wire equation labels use `font=\normalsize`.
-- **Academic writing style**: All user-added prose must be revised to conform to academic English conventions: passive voice where appropriate, no first-person pronouns, formal vocabulary (e.g., "suppresses" not "supresses", "is assumed" not "should be"), and correct grammar throughout. Apply this check whenever editing or adding text to any `.tex` file.
-- **Chemical formulas**: Use `\mathrm{}` for element symbols inside math mode (e.g., `$\mathrm{CO}$`, `$\mathrm{NO}_2$`). Do NOT write `$CO$` (gives italic, wrong for chemistry).
-- **Multi-character subscripts**: Always wrap in `\mathrm{}` (e.g., `$f_{\mathrm{ref}}$`, `$V_{\mathrm{sig}}$`, `$V_{\mathrm{th}}$`).
-- **Units / abbreviations in math**: Use `\text{ppm}`, `\text{ppb}` etc., not italic math mode.
+## Figures
 
-## Adding a New TikZ Figure
+1. Create `graphics/<name>.tex` as a standalone document (`\documentclass[tikz, border=12pt]{standalone}`), so it can still be compiled alone for checking.
+2. Include it with `\includestandalone[width=…]{graphics/<name>}` inside a `figure` environment. The figure's own preamble is ignored, so every package and TikZ library it uses must also be loaded in `misc/my-thesis-specific.tex`.
+3. Figures wider than ~15 cm go in `\begin{sidewaysfigure}[p]` with `width=\textheight` (landscape page).
+4. Give every figure a short List of Figures title: `\caption[Short title]{Long caption}`.
+5. Raster images (photos, plots) go in `graphics/` and are included with `\includegraphics`.
 
-1. Create a `\documentclass[tikz, border=24pt, 12pt]{standalone}` file in `figures/`
-2. Add two rules to the Makefile:
-   ```makefile
-   $(BUILD)/<name>.pdf: $(FIGURES)/<name>.tex | $(BUILD)
-       $(TEX) $<
-   $(BUILD)/<name>.png: $(BUILD)/<name>.pdf pdf_to_png.py
-       python3 pdf_to_png.py $< $@ 600
-   ```
-3. Reference it in your `.tex` file as `\includegraphics{build/<name>.png}`
+## Writing Rules (user-confirmed)
+
+- **Academic writing style**: all user-added prose must be revised to academic English: passive voice where appropriate, no first-person pronouns, formal vocabulary (e.g., "suppresses" not "supresses", "is assumed" not "should be"), and correct grammar. Apply this check whenever editing or adding text to any `.tex` file.
+- **Chemical formulas**: use `\mathrm{}` for element symbols in math mode (e.g., `$\mathrm{CO}$`, `$\mathrm{NO}_2$`), never `$CO$`.
+- **Multi-character subscripts**: always wrap in `\mathrm{}` (e.g., `$f_{\mathrm{ref}}$`, `$V_{\mathrm{th}}$`).
+- **Units / abbreviations in math**: use `\text{ppm}`, `\text{ppb}` etc., not italic math.
+- **Hebrew text**: Hebrew is the default direction inside `\…Hebrew{}` fields; wrap Latin words in `\textenglish{}` (e.g., `\textenglish{GMOS}`). Keep files UTF-8.

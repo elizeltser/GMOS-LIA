@@ -1,11 +1,11 @@
-\section{Introduction}
+\chapter{Introduction}
 This chapter presents an overview of the motivation of this study, including
 the main goals and the current commercial scenario for the applications. The
 purpose of the chapter is to provide a conceptual technical background of the
 topics that are discussed in the following chapters.
 \pagebreak
 
-\subsection{Research Motivation and Challenges}
+\section{Research Motivation and Challenges}
 Various industrial and agricultural applications require gas detection systems
 that are low-cost, mass-producible, and power-efficient. Depending on the use
 case, gas sensing may involve coarse detection for safety monitoring, accurate
@@ -84,8 +84,8 @@ GMOS-based sensing system are:
 \end{itemize}
 % TODO: fill more features
 
-\subsection{How to Improve GMOS Gas Sensor Performance}
-\subsubsection{GMOS theoretical background}
+\section{How to Improve GMOS Gas Sensor Performance}
+\subsection{GMOS theoretical background}
 The GMOS transistor detects gas via an exothermic combustion process. We 
 transform transistor into a gas sensing device by mechanically separating it 
 from its surrounding substrate using a micro-machining process, thus creating 
@@ -105,7 +105,7 @@ reaction plate. The value of the required resistor is determined by the followin
 heat flow equation:
 
 \begin{equation}
-  C_\mathrm{th} \frac{d \left T-T_0 \right}{dt} + G_\mathrm{th} \left T-T_0 \right = P_\mathrm{Joule-heating} + P_\mathrm{reaction}
+  C_\mathrm{th} \frac{d \left( T-T_0 \right)}{dt} + G_\mathrm{th} \left( T-T_0 \right) = P_\mathrm{Joule-heating} + P_\mathrm{reaction}
 \end{equation}
 
 Where at steady state,
@@ -195,7 +195,7 @@ Figure~\ref{fig:differential_t2}.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.85\linewidth]{build/differential_t2_readout.png}
+  \includestandalone[width=0.85\linewidth]{graphics/differential_t2_readout}
   \caption[Differential 2T readout circuit]{Differential 2T readout
            circuit for the GMOS sensor pair. The active pixel (with
            catalyst) and the blind pixel (without catalyst) share the
@@ -212,7 +212,7 @@ yields the normalised thermal sensitivity:
   \label{eq:thermal_sensitivity}
 \end{equation}
 
-\subsubsection{Dynamic Operation Instead of Static Sensing}
+\subsection{Dynamic Operation Instead of Static Sensing}
 Accurate readout of the transistor response is challenged by low-frequency
 noise sources, particularly flicker noise, which hinders the signal-to-noise
 ratio for measurements in \gls{dc} mode. To address this, the present work
@@ -243,7 +243,7 @@ $10$--$50\,\text{ppm}$. While theoretical calculations have previously shown
 that the current sensor can theoretically detect concentrations as low as
 $0.5\,\text{ppm}$.
 
-\subsection{Lock-In (LIA) Operation Principles}
+\section{Lock-In (LIA) Operation Principles}
 \gls{cmos} technology is the most prominent technology in microelectronics used for
 various fields and applications such as analog circuits, digital logic, RF and
 sensing circuits. With the successful trend of miniaturization of integrated
@@ -286,7 +286,7 @@ one may find an analog implementation of such a measurement.
 
 \begin{sidewaysfigure}[p]
     \centering
-    \includegraphics[width=\textheight]{build/lia_schematic.png}
+    \includestandalone[width=\textheight]{graphics/lia_schematic}
     \caption[LIA block diagram]{Dual-channel lock-in amplifier block
              diagram, structured analogously to a heterodyne receiver.
              After pre-amplification and band-pass filtering, the signal
@@ -344,10 +344,10 @@ leaving the \gls{dc} outputs:
                    \label{eq:Q_dc}
 \end{align}
 
-\subsection{LIA Performance parameters tailored to GMOS}
+\section{LIA Performance parameters tailored to GMOS}
 Params tailored ...
 
-\subsubsection{The Actuators: How to Modulate The Heater Resistor}
+\subsection{The Actuators: How to Modulate The Heater Resistor}
 Rather than applying a DC bias to the integrated heater resistors, the LIA reference output applies a sinusoidal voltage at frequency $f_{\mathrm{ref}}$:
 
 \begin{equation}
@@ -370,10 +370,10 @@ coefficients of resistance (TCR). Imbalances between the two heater resistors wi
 addressed separately.
 
 
-\subsubsection{How to Optimize the Modulation Frequency of the Heater}
+\subsection{How to Optimize the Modulation Frequency of the Heater}
 how to optimize frequency of heater
 
-\subsection{The Sensing Thermal Sensor Mechanism}
+\section{The Sensing Thermal Sensor Mechanism}
 The GMOS performs thermal-offset subtraction by reading the differential drain
 voltage between a blind and an active pixel. A catalyst layer is applied to the
 active pixel, while both pixels experience the same ambient temperature, supply
@@ -420,8 +420,8 @@ typical GMOS subthreshold bias levels. Both blind and active resistors must
 match in value so that the differential output defined in \eqref{eq:diff_voltage}
 is not corrupted by a resistor mismatch.
 
-\subsubsection{How to Modulate the Gate of the Sensing GMOS transistor}
+\subsection{How to Modulate the Gate of the Sensing GMOS transistor}
 so far we didn't need to...
 
-\subsubsection{How to Optimize Operation Point of the MOS}
+\subsection{How to Optimize Operation Point of the MOS}
 optimize operation point

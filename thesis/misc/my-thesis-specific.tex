@@ -1,0 +1,13 @@
+% Definitions, packages and settings specific to this thesis.
+% Page layout, numbering and lists come from the iitthesis class; do not override them here.
+
+\usepackage{graphicx}
+\usepackage{rotating}      % sidewaysfigure for landscape figures (LIA block diagram)
+
+% TikZ/CircuiTikZ figures in graphics/ are standalone documents, included with
+% \includestandalone{graphics/<name>}. Their own preambles are ignored, so every
+% package and TikZ library they use must also be loaded here.
+\usepackage{standalone}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta}
+\usepackage{circuitikz}

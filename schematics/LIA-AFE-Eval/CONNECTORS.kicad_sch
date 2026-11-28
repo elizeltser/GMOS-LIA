@@ -2097,6 +2097,12 @@
 		(uuid "255a47f1-c3c2-46a9-a71b-f3a691ca0a82")
 	)
 	(junction
+		(at 43.18 48.26)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "29ab9d76-437e-4ffa-99fc-16045f109a8f")
+	)
+	(junction
 		(at 115.57 43.18)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -2121,10 +2127,10 @@
 		(uuid "6ddc8746-8265-4b02-b7d2-5bb4a090a621")
 	)
 	(junction
-		(at 43.18 48.26)
+		(at 46.99 80.01)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "29ab9d76-437e-4ffa-99fc-16045f109a8f")
+		(uuid "7af5d933-b4b2-4ef6-91a3-327cc40c47a1")
 	)
 	(junction
 		(at 36.83 50.8)
@@ -2149,12 +2155,6 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "940c3ede-3fdf-427d-b1d1-c6bb1e0af7da")
-	)
-	(junction
-		(at 46.99 80.01)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "7af5d933-b4b2-4ef6-91a3-327cc40c47a1")
 	)
 	(junction
 		(at 62.23 53.34)
@@ -2189,36 +2189,6 @@
 			(type default)
 		)
 		(uuid "02c0af33-68eb-5a16-8e24-82d0873aa5da")
-	)
-	(wire
-		(pts
-			(xy 60.96 63.5) (xy 66.04 63.5)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "cd098a0d-2963-450a-9328-4892ecaa488f")
-	)
-	(wire
-		(pts
-			(xy 43.18 55.88) (xy 48.26 55.88)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "0696f42a-4f7d-5a6a-a563-115996f16f41")
-	)
-	(wire
-		(pts
-			(xy 36.83 45.72) (xy 43.18 45.72)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "07b2c378-5e4a-4b7b-8731-1f082271f2fc")
 	)
 	(wire
 		(pts
@@ -2322,6 +2292,16 @@
 	)
 	(wire
 		(pts
+			(xy 60.96 55.88) (xy 66.04 55.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "383b3879-5839-45e2-9c1b-d3e7ea990b0d")
+	)
+	(wire
+		(pts
 			(xy 62.23 66.04) (xy 62.23 73.66)
 		)
 		(stroke
@@ -2359,36 +2339,6 @@
 			(type default)
 		)
 		(uuid "48c06d48-d9d6-4991-b670-2e81cedad964")
-	)
-	(wire
-		(pts
-			(xy 43.18 58.42) (xy 48.26 58.42)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "4dae1c2b-ffbf-51d2-a240-4a8d7a8959ca")
-	)
-	(wire
-		(pts
-			(xy 43.18 53.34) (xy 48.26 53.34)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "4dc1bc14-23c4-4e71-9fac-d7fc3f4e6ab5")
-	)
-	(wire
-		(pts
-			(xy 43.18 45.72) (xy 48.26 45.72)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "4e797b62-d1d2-4a79-b48d-e0173278d362")
 	)
 	(wire
 		(pts
@@ -2452,13 +2402,13 @@
 	)
 	(wire
 		(pts
-			(xy 43.18 66.04) (xy 48.26 66.04)
+			(xy 43.18 55.88) (xy 48.26 55.88)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "74f671a9-b4f8-4c42-b5a5-1e22ce8fbdb6")
+		(uuid "6e308524-bbe1-4afd-b666-7d3fb936a333")
 	)
 	(wire
 		(pts
@@ -2472,6 +2422,36 @@
 	)
 	(wire
 		(pts
+			(xy 43.18 66.04) (xy 48.26 66.04)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "74f671a9-b4f8-4c42-b5a5-1e22ce8fbdb6")
+	)
+	(wire
+		(pts
+			(xy 36.83 43.18) (xy 36.83 50.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "75b5757f-25de-473d-88b8-8f7c2eb279e1")
+	)
+	(wire
+		(pts
+			(xy 27.94 43.18) (xy 27.94 45.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "780d41d9-8ab5-4d82-bf01-890bd22d8d3f")
+	)
+	(wire
+		(pts
 			(xy 115.57 43.18) (xy 115.57 41.91)
 		)
 		(stroke
@@ -2479,6 +2459,16 @@
 			(type default)
 		)
 		(uuid "7c7ae13e-6877-4347-8818-0d4819d2b3c8")
+	)
+	(wire
+		(pts
+			(xy 43.18 53.34) (xy 48.26 53.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7dd995a9-3edb-4595-995e-50f04922e267")
 	)
 	(wire
 		(pts
@@ -2572,7 +2562,7 @@
 	)
 	(wire
 		(pts
-			(xy 27.94 45.72) (xy 36.83 45.72)
+			(xy 27.94 45.72) (xy 48.26 45.72)
 		)
 		(stroke
 			(width 0)
@@ -2599,6 +2589,16 @@
 			(type default)
 		)
 		(uuid "b9ae9c91-8702-502f-93da-5cfadd44d40f")
+	)
+	(wire
+		(pts
+			(xy 43.18 43.18) (xy 43.18 48.26)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bbaf1d1c-7e1a-4150-a478-cf0784b675e8")
 	)
 	(wire
 		(pts
@@ -2642,6 +2642,16 @@
 	)
 	(wire
 		(pts
+			(xy 60.96 63.5) (xy 66.04 63.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cd098a0d-2963-450a-9328-4892ecaa488f")
+	)
+	(wire
+		(pts
 			(xy 60.96 60.96) (xy 66.04 60.96)
 		)
 		(stroke
@@ -2659,6 +2669,16 @@
 			(type default)
 		)
 		(uuid "d03ab10f-f28a-4f97-b2ea-38f584a4e10f")
+	)
+	(wire
+		(pts
+			(xy 43.18 58.42) (xy 48.26 58.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d3154a72-a8d0-4342-81df-ffcf1824a894")
 	)
 	(wire
 		(pts
@@ -2729,16 +2749,6 @@
 			(type default)
 		)
 		(uuid "e21eba94-90b0-5d99-9e44-6b1138330763")
-	)
-	(wire
-		(pts
-			(xy 60.96 55.88) (xy 66.04 55.88)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e3cf1e71-c431-48b2-977a-b445349e8c4f")
 	)
 	(wire
 		(pts
@@ -2851,27 +2861,16 @@
 		)
 		(uuid "053e2d40-9ebd-560f-a3f7-ed075b6ccba0")
 	)
-	(hierarchical_label "SPI_MISO"
-		(shape input)
-		(at 66.04 55.88 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "09f10b9b-28c8-517e-8be2-aebfd3618a6b")
-	)
-	(hierarchical_label "SPI_SCLK"
+	(hierarchical_label "DAC_CS"
 		(shape output)
-		(at 43.18 53.34 180)
+		(at 43.18 58.42 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right)
 		)
-		(uuid "33936892-0f5a-470c-ba95-9b40ac20a488")
+		(uuid "2ac0ebfc-0948-43e7-b1c2-2b9565599eea")
 	)
 	(hierarchical_label "Y_SMA"
 		(shape input)
@@ -2884,16 +2883,16 @@
 		)
 		(uuid "4400d8c2-f143-569a-9bb5-d2c6403c62dd")
 	)
-	(hierarchical_label "DAC_CS"
-		(shape output)
-		(at 43.18 58.42 180)
+	(hierarchical_label "SPI_MISO"
+		(shape input)
+		(at 43.18 53.34 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right)
 		)
-		(uuid "54e26f9f-0bfe-5e1f-9f12-2c7237b61404")
+		(uuid "56d1de8c-63cf-4717-b6fc-49e3901b3c7f")
 	)
 	(hierarchical_label "Y_SMA"
 		(shape input)
@@ -2916,6 +2915,17 @@
 			(justify left)
 		)
 		(uuid "77375666-479b-50ed-9102-1df4d708cff9")
+	)
+	(hierarchical_label "SPI_SCLK"
+		(shape output)
+		(at 66.04 55.88 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "77986f6f-97bb-4455-a05d-adf2ffd90248")
 	)
 	(hierarchical_label "REF_X"
 		(shape output)
@@ -2948,7 +2958,7 @@
 			)
 			(justify right)
 		)
-		(uuid "8e241445-06cc-5a8c-96c8-2394acacb2fe")
+		(uuid "92ba652d-6e25-47ed-be32-d8fcc3f58aea")
 	)
 	(hierarchical_label "Y_OUT"
 		(shape input)
@@ -4165,7 +4175,7 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 27.94 45.72 0)
+		(at 27.94 43.18 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4175,7 +4185,7 @@
 		(dnp no)
 		(uuid "80158e87-13bb-4c90-ad2a-63466e9f5cfa")
 		(property "Reference" "TP6"
-			(at 27.94 38.862 0)
+			(at 27.94 36.322 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4185,7 +4195,7 @@
 			)
 		)
 		(property "Value" "EXC_DAC"
-			(at 27.94 40.64 0)
+			(at 27.94 38.1 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4195,7 +4205,7 @@
 			)
 		)
 		(property "Footprint" "TestPoint:TestPoint_Keystone_5000-5004_Miniature"
-			(at 27.94 45.72 0)
+			(at 27.94 43.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4206,7 +4216,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 27.94 45.72 0)
+			(at 27.94 43.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4217,7 +4227,7 @@
 			)
 		)
 		(property "Description" "test point"
-			(at 27.94 45.72 0)
+			(at 27.94 43.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4228,7 +4238,7 @@
 			)
 		)
 		(property "MPN" "Keystone 5000"
-			(at 27.94 45.72 0)
+			(at 27.94 43.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4239,7 +4249,7 @@
 			)
 		)
 		(property "LCSC" "C5199900"
-			(at 27.94 45.72 0)
+			(at 27.94 43.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4773,7 +4783,7 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 43.18 48.26 90)
+		(at 43.18 43.18 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4783,7 +4793,7 @@
 		(dnp no)
 		(uuid "b3147d2e-4e57-4e51-829d-3447a897bcab")
 		(property "Reference" "TP7"
-			(at 43.18 41.4 0)
+			(at 43.18 36.322 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4793,7 +4803,7 @@
 			)
 		)
 		(property "Value" "REF_X"
-			(at 43.18 43.18 0)
+			(at 43.18 38.1 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4803,7 +4813,7 @@
 			)
 		)
 		(property "Footprint" "TestPoint:TestPoint_Keystone_5000-5004_Miniature"
-			(at 43.18 48.26 0)
+			(at 43.18 43.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4814,7 +4824,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 43.18 48.26 0)
+			(at 43.18 43.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4825,7 +4835,7 @@
 			)
 		)
 		(property "Description" "test point"
-			(at 43.18 48.26 0)
+			(at 43.18 43.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4836,7 +4846,7 @@
 			)
 		)
 		(property "MPN" "Keystone 5000"
-			(at 43.18 48.26 0)
+			(at 43.18 43.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4847,7 +4857,7 @@
 			)
 		)
 		(property "LCSC" "C5199900"
-			(at 43.18 48.26 0)
+			(at 43.18 43.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5102,7 +5112,7 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 36.83 50.8 90)
+		(at 36.83 43.18 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5112,7 +5122,7 @@
 		(dnp no)
 		(uuid "d913e7a4-1526-40bf-a18f-b3351974b173")
 		(property "Reference" "TP8"
-			(at 36.83 43.94 0)
+			(at 36.83 36.322 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5122,7 +5132,7 @@
 			)
 		)
 		(property "Value" "REF_Y"
-			(at 36.83 45.72 0)
+			(at 36.83 38.1 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5132,7 +5142,7 @@
 			)
 		)
 		(property "Footprint" "TestPoint:TestPoint_Keystone_5000-5004_Miniature"
-			(at 36.83 50.8 0)
+			(at 36.83 43.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5143,7 +5153,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 36.83 50.8 0)
+			(at 36.83 43.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5154,7 +5164,7 @@
 			)
 		)
 		(property "Description" "test point"
-			(at 36.83 50.8 0)
+			(at 36.83 43.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5165,7 +5175,7 @@
 			)
 		)
 		(property "MPN" "Keystone 5000"
-			(at 36.83 50.8 0)
+			(at 36.83 43.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5176,7 +5186,7 @@
 			)
 		)
 		(property "LCSC" "C5199900"
-			(at 36.83 50.8 0)
+			(at 36.83 43.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)

@@ -7386,6 +7386,17 @@
 		)
 		(uuid "44534452-c23c-534f-bbcc-2281d9f8c471")
 	)
+	(hierarchical_label "DAC6"
+		(shape input)
+		(at 138.43 134.62 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "5507a630-e116-45e0-ae01-4b56eb82edd4")
+	)
 	(hierarchical_label "HSENSE_B"
 		(shape output)
 		(at 116.84 184.15 0)
@@ -7407,17 +7418,6 @@
 			(justify right)
 		)
 		(uuid "6107e6b6-c96c-5977-882b-ef03531c6fd6")
-	)
-	(hierarchical_label "DAC7"
-		(shape input)
-		(at 114.3 64.77 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "66cb4d73-b6d1-54e0-a21f-aca186998447")
 	)
 	(hierarchical_label "MUXB_A1"
 		(shape input)
@@ -7463,17 +7463,6 @@
 		)
 		(uuid "76e43adb-eb26-5703-9c4e-dc9560173e43")
 	)
-	(hierarchical_label "DAC1"
-		(shape input)
-		(at 43.18 134.62 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "789e36fd-1f6e-5645-9ecf-958eac6d7242")
-	)
 	(hierarchical_label "DRN_A"
 		(shape output)
 		(at 322.58 156.21 0)
@@ -7484,17 +7473,6 @@
 			(justify left)
 		)
 		(uuid "83eff7b5-0c3c-50d6-9c1d-d4759333d815")
-	)
-	(hierarchical_label "DAC6"
-		(shape input)
-		(at 33.02 64.77 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "8755da50-3555-5fb5-b379-eaa2eb4f687d")
 	)
 	(hierarchical_label "MUX_EN"
 		(shape input)
@@ -7507,16 +7485,27 @@
 		)
 		(uuid "8885b397-c8f9-54bf-97d5-4896dd47d8de")
 	)
-	(hierarchical_label "DAC0"
+	(hierarchical_label "DAC1"
 		(shape input)
-		(at 138.43 134.62 180)
+		(at 114.3 64.77 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right)
 		)
-		(uuid "8c34461f-70a7-5ca6-a202-188d99e6047f")
+		(uuid "91dc1e16-3a17-46c8-aed2-83e93ff2c642")
+	)
+	(hierarchical_label "DAC7"
+		(shape input)
+		(at 43.18 134.62 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "931a2738-762b-41f8-84aa-d551c5f831a2")
 	)
 	(hierarchical_label "DRN_B"
 		(shape output)
@@ -7561,6 +7550,17 @@
 			(justify right)
 		)
 		(uuid "f47de7a9-f1f5-54af-b545-ee62e3915ef0")
+	)
+	(hierarchical_label "DAC0"
+		(shape input)
+		(at 33.02 64.77 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "f7ca8f88-b1dd-432c-8d74-d3dce69ac179")
 	)
 	(symbol
 		(lib_id "power:GND")
