@@ -22,7 +22,7 @@ Each area has its own CLAUDE.md with its rules, commands and key files. Read the
 | `thesis/` | LaTeX thesis | [thesis/CLAUDE.md](thesis/CLAUDE.md) |
 | `Results/` | Experiment output written by `ate_lia` (git-ignored) | — |
 
-Subagents for the simulation workflow are in `.claude/agents/` and are described in [simulations/ti-pspice/CLAUDE.md](simulations/ti-pspice/CLAUDE.md).
+Subagents for the simulation workflow are in `.claude/agents/` and are described in [simulations/ti-pspice/CLAUDE.md](simulations/ti-pspice/CLAUDE.md). The thesis-writing skills (`/thesis-draft`, `/thesis-proofread`, `/thesis-check`, `/thesis-cite` in `.claude/skills/`) and the `thesis-examiner` review agent are described in [thesis/CLAUDE.md](thesis/CLAUDE.md).
 
 ## Where facts live
 

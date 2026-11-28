@@ -63,3 +63,24 @@ In the text, use `\gls{key}`: the first use expands to "Long form (SHORT)", late
 - **Multi-character subscripts**: always wrap in `\mathrm{}` (e.g., `$f_{\mathrm{ref}}$`, `$V_{\mathrm{th}}$`).
 - **Units / abbreviations in math**: use `\text{ppm}`, `\text{ppb}` etc., not italic math.
 - **Hebrew text**: Hebrew is the default direction inside `\…Hebrew{}` fields; wrap Latin words in `\textenglish{}` (e.g., `\textenglish{GMOS}`). Keep files UTF-8.
+
+The full style guide (voice, claims and evidence, chapter structure, LaTeX conventions, machine-sounding patterns to remove, citation rules) is [writing-style.md](writing-style.md). Read it before drafting or revising prose.
+
+## Rules for Claude when writing
+
+- **Never invent facts, numbers or references.** Values come from the owner documents in the root `CLAUDE.md`, from simulation results, or from the author. Citations use only keys that exist in `back/references.bib`. If a source is missing, write `% TODO: …` and say so in the reply.
+- **The author's content, your wording.** When revising, keep every claim, number, equation, label and `\cite`; change only how it is said. If a claim looks wrong or unsupported, flag it instead of rewriting it into something else.
+- **Minimal diffs.** Edit only the sentences that need it; do not reflow paragraphs or reindent untouched lines.
+- **Draft from an outline.** For new sections, propose an outline (one line per paragraph, with its source) and get it confirmed before writing prose.
+- **Leave TODOs visible.** Never delete an existing `% TODO` without resolving it.
+- **Build after editing** when LaTeX is available (`latexmk -interaction=nonstopmode thesis`), and report new errors, undefined references/citations and overfull boxes > 10 pt. LaTeX is not installed on the Windows machine; there, say the build was not run.
+
+## Writing tools
+
+| Tool | Use |
+|------|-----|
+| `/thesis-draft <section>` | Outline, then draft a section from repository sources |
+| `/thesis-proofread <file>` | Language and style pass: report first, apply on approval |
+| `/thesis-check` | Consistency: refs, cites, acronyms, units, numbers vs. owner docs, TODOs, build log |
+| `/thesis-cite <paper or key>` | Verify a reference online and add it to `back/references.bib` |
+| `thesis-examiner` agent | Independent critical review of a chapter or of the latest changes, as an examiner would read it. Ask: "have the thesis-examiner review intro.tex" |
