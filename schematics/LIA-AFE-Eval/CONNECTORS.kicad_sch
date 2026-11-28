@@ -2861,6 +2861,17 @@
 		)
 		(uuid "053e2d40-9ebd-560f-a3f7-ed075b6ccba0")
 	)
+	(hierarchical_label "MUXB_A1"
+		(shape output)
+		(at 66.04 60.96 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "0c7ba982-b57a-4bdd-932a-89adcdb72709")
+	)
 	(hierarchical_label "DAC_CS"
 		(shape output)
 		(at 43.18 58.42 180)
@@ -2871,6 +2882,17 @@
 			(justify right)
 		)
 		(uuid "2ac0ebfc-0948-43e7-b1c2-2b9565599eea")
+	)
+	(hierarchical_label "MUXB_A0"
+		(shape output)
+		(at 43.18 63.5 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "389ce149-bf35-4c95-b59c-43ad4a2a913a")
 	)
 	(hierarchical_label "Y_SMA"
 		(shape input)
@@ -2905,16 +2927,16 @@
 		)
 		(uuid "60535612-d7a0-5258-9774-fd1a8ee77b8a")
 	)
-	(hierarchical_label "MUXB_A1"
+	(hierarchical_label "MUXA_A1"
 		(shape output)
-		(at 66.04 63.5 0)
+		(at 43.18 60.96 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify right)
 		)
-		(uuid "77375666-479b-50ed-9102-1df4d708cff9")
+		(uuid "68771d22-d9ca-466d-97aa-408dfa200e6a")
 	)
 	(hierarchical_label "SPI_SCLK"
 		(shape output)
@@ -3004,28 +3026,6 @@
 		)
 		(uuid "ba7b8599-a703-5b13-99a2-c2e19d6e2516")
 	)
-	(hierarchical_label "MUXB_A0"
-		(shape output)
-		(at 43.18 63.5 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "c2be31cb-9db5-520d-a7e3-82e987ffd247")
-	)
-	(hierarchical_label "MUXA_A0"
-		(shape output)
-		(at 43.18 60.96 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "c3aea0c1-75ed-5735-a2d9-273820143241")
-	)
 	(hierarchical_label "EXC_DAC"
 		(shape output)
 		(at 25.4 45.72 180)
@@ -3037,7 +3037,7 @@
 		)
 		(uuid "c9a56ecf-6fd5-498c-901e-74abfc50b1b2")
 	)
-	(hierarchical_label "MUX_EN"
+	(hierarchical_label "MUXA_A0"
 		(shape output)
 		(at 43.18 66.04 180)
 		(effects
@@ -3046,18 +3046,7 @@
 			)
 			(justify right)
 		)
-		(uuid "db42f4e1-e132-5305-8b36-1c0be7b7d73b")
-	)
-	(hierarchical_label "MUXA_A1"
-		(shape output)
-		(at 66.04 60.96 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "df930390-03a3-54a2-aabb-31cc5e9ce18a")
+		(uuid "d17a445d-c236-4da9-8dcf-c9b691cbadac")
 	)
 	(hierarchical_label "HSENSE_B"
 		(shape input)
@@ -3069,6 +3058,17 @@
 			(justify left)
 		)
 		(uuid "e25f59c5-8305-50c1-b34b-895e45595d28")
+	)
+	(hierarchical_label "MUX_EN"
+		(shape output)
+		(at 66.04 63.5 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "fba5275a-a59e-432f-b629-a242972ea3c4")
 	)
 	(symbol
 		(lib_id "Mechanical:MountingHole")
