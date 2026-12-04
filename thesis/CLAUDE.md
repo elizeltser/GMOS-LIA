@@ -51,8 +51,8 @@ In the text, use `\gls{key}`: the first use expands to "Long form (SHORT)", late
 ## Figures
 
 1. Create `graphics/<name>.tex` as a standalone document (`\documentclass[tikz, border=12pt]{standalone}`), so it can still be compiled alone for checking.
-2. Include it with `\includestandalone[width=…]{graphics/<name>}` inside a `figure` environment. The figure's own preamble is ignored, so every package and TikZ library it uses must also be loaded in `misc/my-thesis-specific.tex`.
-3. Figures wider than ~15 cm go in `\begin{sidewaysfigure}[p]` with `width=\textheight` (landscape page).
+2. Include it with `\includestandalone[width=…]{graphics/<name>}` inside a `\begin{figure}[H]` environment. `[H]` (package `float`) keeps the figure exactly where it is written; do not use `[htbp]`. The figure's own preamble is ignored, so every package and TikZ library it uses must also be loaded in `misc/my-thesis-specific.tex`.
+3. Figures wider than ~15 cm go in `\begin{sidewaysfigure}[p]` with `width=\textheight` (landscape page). A landscape page cannot sit inside the text: it appears on the next page, and `placeins` (`[section]`) keeps it from moving past the next `\section`.
 4. Give every figure a short List of Figures title: `\caption[Short title]{Long caption}`.
 5. Raster images (photos, plots) go in `graphics/` and are included with `\includegraphics`.
 

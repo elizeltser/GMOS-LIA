@@ -11,3 +11,9 @@
 \usepackage{tikz}
 \usetikzlibrary{shapes.geometric, arrows.meta}
 \usepackage{circuitikz}
+
+% Float placement: figures stay where they are written in the source.
+% [H] (package float) places a figure exactly at that point; placeins keeps
+% page floats such as sidewaysfigure from drifting past the next \section.
+\usepackage{float}
+\usepackage[section]{placeins}

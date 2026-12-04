@@ -2,177 +2,61 @@
 \label{ch:method}
 This section describes the methods used in the project.
 
-% ---------------------------------------------------------------------------
-% Material moved from intro.tex on 2026-11-28, when the introduction was
-% shortened. Kept as written; to be revised into this chapter.
-% ---------------------------------------------------------------------------
+\section{Measurement Setup and Procedure}
+\label{sec:measurement}
+\subsection{Laboratory Test Setup}
+\label{sec:lab_setup}
+Both transistors are connected in the 3T configuration. Their gates share a
+single \gls{dc} bias, on top of which the reference output of the lock-in
+amplifier adds a small sinusoid at $f_{\mathrm{ref}}$. Each drain is connected
+through a series resistor $R_s$ to an adjustable voltage source, which sets
+the \gls{dc} drain bias and measures the \gls{dc} drain current. The heater of
+each pixel is driven by its own \gls{dc} voltage source, so that the
+temperatures of the two pixels can be set independently.
 
-\section{Lock-In (LIA) Operation Principles}
-% TODO: revise; moved from intro.tex
-Lock-in amplifiers are used to detect and measure low-amplitude \gls{ac} signals even
-in the presence of strong background noise. The technique is based on
-phase-sensitive measurement, which enables detecting the frequency component of
-the signal and its relative phase while rejecting other noisy frequencies. The
-lock-in approach typically requires three elements: a waveform generator, a
-mixer, and a low-pass filter. The waveform generator produces a periodic signal
-of frequency $f_{\mathrm{ref}}$ that modulates the target signal and also serves as an
-internal reference signal.
+The two drain voltages feed a differential amplifier, whose output is
+demodulated by the lock-in amplifier into $X$ and $Y$~\eqref{eq:X},
+\eqref{eq:Y}, or equivalently into the magnitude $R = \sqrt{X^2 + Y^2}$ and
+the phase $\theta = \arctan(Y/X)$. In the laboratory setup, the signal path is
+\gls{ac} coupled, and a \gls{bpf} around the reference frequency is placed
+directly before the input of the lock-in amplifier, so that the \gls{dc}
+difference between the drains does not reach the demodulator. The readout
+board developed in this work is planned with a \gls{dc}-coupled signal path.
 
-\begin{equation}
-  V_{\mathrm{ref}} = V \sin(2 \pi f_{\mathrm{ref}} t + \phi_{\mathrm{ref}} )
-  \label{eq:ref_signal}
-\end{equation}
+\subsection{Selection of the Operating Point}
+\label{sec:op_point}
+The operating point is defined by the heater voltages, the gate bias, and the
+drain bias. It was selected in two steps. First, the heater voltage and the
+gate bias were swept, and the drain current--voltage characteristic of each
+transistor was recorded at every combination; this locates the bias range in
+which both transistors conduct in subthreshold. Second, at candidate points,
+the change in the drain current caused by a small step of the heater voltage
+was measured for both transistors, which gives the thermal sensitivity of the
+current at that point.
 
-The mixer multiplies the target signal and the reference signal. The resulting
-signal is fed into a low-pass filter that rejects any non-\gls{dc} components of the
-mixed signal, leaving a slow-varying \gls{dc} signal that is proportional to the
-instantaneous amplitude of the target signal. In the following proposed
-architecture of a lock-in amplifier mentioned in \cite{lowpower_lia_placeholder}
-% TODO: "low power lock in for complex impedance measurements" (paper in downloads must add reference here)
-one may find an analog implementation of such a measurement.
+\subsection{Calibration and Drift}
+\label{sec:calibration}
+Before each gas exposure, the measurement is brought to a balanced and stable
+state. The phase of the lock-in amplifier is zeroed, so that the signal
+appears in $X$ and $Y$ is close to zero. A residual mismatch between the
+pixels then appears as a slow drift of $X$. To minimize it, the heater
+voltages of the active and the blind pixel are adjusted one at a time in small
+steps, and a step is kept only if it reduces the slope of $X$ over time; the
+phase is zeroed again after every step. The selected point is then observed
+for a longer period without further adjustment, to confirm that the drift
+remains low. The residual drift, and the shift of the operating point between
+measurement sessions, were characterized separately in recordings during which
+no setting was changed.
 
-\begin{sidewaysfigure}[p]
-    \centering
-    \includestandalone[width=\textheight]{graphics/lia_schematic}
-    \caption[LIA block diagram]{Dual-channel lock-in amplifier block
-             diagram, structured analogously to a heterodyne receiver.
-             After pre-amplification and band-pass filtering, the signal
-             is split into two parallel phase-sensitive detection
-             channels. Each channel multiplies by one of two orthogonal
-             reference signals---$\sin(2\pi f_{\mathrm{ref}}t)$ for the
-             in-phase (I) channel and $\cos(2\pi f_{\mathrm{ref}}t)$ for
-             the quadrature (Q) channel---both derived from the reference
-             oscillator. Low-pass filtering then yields the DC components
-             $I_{\mathrm{DC}}$ and $Q_{\mathrm{DC}}$.}
-    \label{fig:lia_schematic}
-\end{sidewaysfigure}
-
-A current reference frequency is fed through an unknown impedance translated to
-a voltage through an op-amp based transconductance amplifier. The signal is
-then passed through a \gls{bpf} (which is optional and is mainly used to reject
-any frequencies that are higher or lower than the reference signal's
-frequency). The resulting signal is fed into two mixers with the same reference
-frequency (with $\pi / 2$ phase difference). Then the resulting signal is
-filtered through a \gls{lpf} to obtain the \gls{dc} component. We can analyze
-the result by denoting the mixer output signals as:
-
-\begin{align}
-  I(t) &= V_\mathrm{sig}\sin(2\pi f_\mathrm{sig}t + \phi_\mathrm{sig})
-          \cdot\sin(2\pi f_\mathrm{ref}t + \phi_\mathrm{ref})
-          \nonumber\\
-       &= \frac{V_\mathrm{sig}}{2}\left[
-            \cos\left(2\pi(f_\mathrm{sig}-f_\mathrm{ref})t
-                      +\phi_\mathrm{sig}-\phi_\mathrm{ref}\right)
-          - \cos\left(2\pi(f_\mathrm{sig}+f_\mathrm{ref})t
-                      +\phi_\mathrm{sig}+\phi_\mathrm{ref}\right)
-          \right]
-          \label{eq:I_channel}\\
-  Q(t) &= V_\mathrm{sig}\sin(2\pi f_\mathrm{sig}t + \phi_\mathrm{sig})
-          \cdot\cos(2\pi f_\mathrm{ref}t + \phi_\mathrm{ref})
-          \nonumber\\
-       &= \frac{V_\mathrm{sig}}{2}\left[
-            \sin\left(2\pi(f_\mathrm{sig}+f_\mathrm{ref})t
-                      +\phi_\mathrm{sig}+\phi_\mathrm{ref}\right)
-          + \sin\left(2\pi(f_\mathrm{sig}-f_\mathrm{ref})t
-                      +\phi_\mathrm{sig}-\phi_\mathrm{ref}\right)
-          \right]
-          \label{eq:Q_channel}
-\end{align}
-When $f_\mathrm{sig} = f_\mathrm{ref}$, the difference-frequency argument
-$2\pi(f_\mathrm{sig}-f_\mathrm{ref})t$ vanishes, so the \gls{dc} terms reduce
-to constant phase offsets $\cos(\phi_\mathrm{sig}-\phi_\mathrm{ref})$ and
-$\sin(\phi_\mathrm{sig}-\phi_\mathrm{ref})$ respectively. The sum-frequency
-terms, oscillating at $2f_\mathrm{ref}$, are attenuated by the \gls{lpf},
-leaving the \gls{dc} outputs:
-\begin{align}
-  I_\mathrm{DC} &= \frac{V_\mathrm{sig}}{2}\cos(\phi_\mathrm{sig}-\phi_\mathrm{ref})
-                   \label{eq:I_dc}\\
-  Q_\mathrm{DC} &= \frac{V_\mathrm{sig}}{2}\sin(\phi_\mathrm{sig}-\phi_\mathrm{ref})
-                   \label{eq:Q_dc}
-\end{align}
-
-\section{Readout Configuration}
-% TODO: revise and expand with the bench setup and the board circuit.
-The biasing and signal readout of CMOS-based thermal sensors have been
-explored in detail in \cite{lowpower_lia_placeholder}.
-% TODO: replace placeholder with proper 2T/3T readout topology citation (bukshish2025readout describes the 3T differential pair)
-That work distinguishes two readout topologies: a diode-connected (2T)
-configuration and an amplification (3T) configuration, and derives the
-fundamental equations governing the electrical behavior of the GMOS device.
-In the present work, the 3T connection is adopted: the gate is driven
-separately from the drain, and each drain is connected through a series
-resistor, as in the differential pair of~\cite{bukshish2025readout}. Unlike
-that readout, the gate voltage is not held constant; a small sinusoidal
-excitation is added to the \gls{dc} gate bias
-(Section~\ref{sec:approach}). The drain current then
-follows~\eqref{eq:subthreshold_current}, with $V_{\mathrm{GS}}$ and
-$V_{\mathrm{DS}}$ set independently.
-
-The differential readout circuit used to extract this signal is shown in
-Figure~\ref{fig:differential_t2}.
-% TODO: redraw the figure for the 3T circuit: separate gate drive, drain resistors, and the differential amplifier between the drains and the LIA
-
-\begin{figure}[htbp]
-  \centering
-  \includestandalone[width=0.85\linewidth]{graphics/differential_t2_readout}
-  \caption[Differential readout circuit]{Differential readout
-           circuit for the GMOS sensor pair. The active pixel (with
-           catalyst) and the blind pixel (without catalyst) share the
-           same bias supply; their drain voltages form the differential
-           input to the \gls{lia}.}
-  \label{fig:differential_t2}
-\end{figure}
-% TODO: derive the thermal sensitivity of the 3T small-signal transconductance from eq:subthreshold_current
-
-\section{The Sensing Thermal Sensor Mechanism}
-% TODO: revise; moved from intro.tex
-The GMOS performs thermal-offset subtraction by reading the differential drain
-voltage between a blind and an active pixel. A catalyst layer is applied to the
-active pixel, while both pixels experience the same ambient temperature, supply
-noise, and heater-induced thermal background. Taking their difference therefore
-isolates only the additional threshold-voltage shift caused by the gas
-reaction:
-
-\begin{align}
-  \Delta V_{\mathrm{out}} &= V_A - V_B
-                              \label{eq:diff_voltage_def}\\
-  \Delta V_{\mathrm{out}} &= \left(I_{\mathrm{D,blind}} - I_{\mathrm{D,active}}\right) R_s
-                              \label{eq:diff_voltage}
-\end{align}
-
-Where $V_A$ and $V_B$ are the drain voltages of the active and blind pixels,
-$R_s$ is the series resistor, and $V_{\mathrm{DD}}$ is the supply voltage.
-% TODO: V_DD does not appear in the equations
-Sensing in differential mode suppresses the residual common-mode noise and
-thermal effects experienced by both transistors, leaving behind only the
-voltage change attributable to the catalytic reaction on the active pixel.
-
-The choice of the biasing resistor $R_s$ must satisfy the requirement that
-the voltage drop across it remains negligible relative to the transistor output
-impedance, formally:
-
-\begin{equation}
-  R_s \ll r_{ds} = \frac{\partial v_{\mathrm{ds}}}{\partial i_d}
-  \label{eq:bias_condition}
-\end{equation}
-
-Additionally, when a chemical reaction shifts $V_{\mathrm{th}}$ and hence $I_D$,
-the resulting current variation must be small enough that the operating point
-does not move significantly. As described by \eqref{eq:subthreshold_current},
-a threshold shift $\delta V_{\mathrm{th}}$ produces a fractional current change
-$\delta I_D / I_D = \delta V_{\mathrm{th}} / (nV_T)$. Requiring this to remain
-small imposes:
-
-\begin{equation}
-  R_s \gg \frac{nV_T}{I_D}
-  \label{eq:Rs_condition}
-\end{equation}
-
-This requirement is typically satisfied with $R_s \geq 500\,\mathrm{k\Omega}$ at
-typical GMOS subthreshold bias levels. Both blind and active resistors must
-match in value so that the differential output defined in \eqref{eq:diff_voltage}
-is not corrupted by a resistor mismatch.
-% TODO: source for R_s >= 500 kOhm; bukshish2025readout uses 250 kOhm at 5 uA, the board docs give the drain resistor value
+\subsection{Gas Exposure}
+\label{sec:gas_exposure}
+At the calibrated operating point, $X$, $Y$, and $\theta$ are recorded
+continuously while gas is introduced and removed, and the time of each
+insertion and removal is marked in the recording. Because the phase is zeroed
+before every recording (Section~\ref{sec:calibration}), $Y$ remains close to
+zero and the magnitude $R$ equals $X$; only $R$ is therefore evaluated. The
+response to a gas is the change in $R$ between the marked events, relative to
+the baseline before the insertion.
 
 \section{LIA Performance Parameters Tailored to GMOS}
 Params tailored ...

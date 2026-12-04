@@ -29,16 +29,16 @@
 \coordinate (split) at (13.5, 0);
 
 %─────────────────────────────────────────────────────────────────────────────
-%  I BRANCH  (In-phase, top, y = +4)
+%  X BRANCH  (sine reference, top, y = +4)
 %─────────────────────────────────────────────────────────────────────────────
-\node[mixer] (psd_I) at (18.0,  4.0) {\LARGE$\times$};
-\node[block]  (lpf_I) at (23.5,  4.0) {LPF};
+\node[mixer] (psd_X) at (18.0,  4.0) {\LARGE$\times$};
+\node[block]  (lpf_X) at (23.5,  4.0) {LPF};
 
 %─────────────────────────────────────────────────────────────────────────────
-%  Q BRANCH  (Quadrature, bottom, y = -4)
+%  Y BRANCH  (cosine reference, bottom, y = -4)
 %─────────────────────────────────────────────────────────────────────────────
-\node[mixer] (psd_Q) at (18.0, -4.0) {\LARGE$\times$};
-\node[block]  (lpf_Q) at (23.5, -4.0) {LPF};
+\node[mixer] (psd_Y) at (18.0, -4.0) {\LARGE$\times$};
+\node[block]  (lpf_Y) at (23.5, -4.0) {LPF};
 
 %─────────────────────────────────────────────────────────────────────────────
 %  REFERENCE OSCILLATOR — centred between the two mixers
@@ -59,39 +59,39 @@
 %% Junction dot
 \fill (split) circle (3.5pt);
 
-%% split → I branch: up then right
+%% split → X branch: up then right
 \draw      (split)     -- (13.5,  4.0);
-\draw[->]  (13.5, 4.0) -- (psd_I.west);
+\draw[->]  (13.5, 4.0) -- (psd_X.west);
 
-%% split → Q branch: down then right
+%% split → Y branch: down then right
 \draw      (split)     -- (13.5, -4.0);
-\draw[->]  (13.5,-4.0) -- (psd_Q.west);
+\draw[->]  (13.5,-4.0) -- (psd_Y.west);
 
-%% I: mixer → LPF → output
-\draw[->] (psd_I.east) -- (lpf_I.west);
-\draw[->] (lpf_I.east) -- ++(1.8, 0) node[right] {$I_\mathrm{DC}$};
+%% X: mixer → LPF → output
+\draw[->] (psd_X.east) -- (lpf_X.west);
+\draw[->] (lpf_X.east) -- ++(1.8, 0) node[right] {$X$};
 
-%% Q: mixer → LPF → output
-\draw[->] (psd_Q.east) -- (lpf_Q.west);
-\draw[->] (lpf_Q.east) -- ++(1.8, 0) node[right] {$Q_\mathrm{DC}$};
+%% Y: mixer → LPF → output
+\draw[->] (psd_Y.east) -- (lpf_Y.west);
+\draw[->] (lpf_Y.east) -- ++(1.8, 0) node[right] {$Y$};
 
 %─────────────────────────────────────────────────────────────────────────────
 %  REFERENCE WIRES — equations written on the wires (no phase-shifter block)
 %  Oscillator shares x = 18 with both mixers, so both wires are vertical.
 %─────────────────────────────────────────────────────────────────────────────
-\draw[->] (refOsc.north) -- (psd_I.south)
+\draw[->] (refOsc.north) -- (psd_X.south)
     node[midway, right=8pt, font=\normalsize]
     {$\sin\!\bigl(2\pi f_\mathrm{ref}\,t + \phi_\mathrm{ref}\bigr)$};
 
-\draw[->] (refOsc.south) -- (psd_Q.north)
+\draw[->] (refOsc.south) -- (psd_Y.north)
     node[midway, right=8pt, font=\normalsize]
     {$\cos\!\bigl(2\pi f_\mathrm{ref}\,t + \phi_\mathrm{ref}\bigr)$};
 
 %─────────────────────────────────────────────────────────────────────────────
 %  CHANNEL LABELS  (on the vertical branch wires)
 %─────────────────────────────────────────────────────────────────────────────
-\node[left=4pt, font=\small\itshape, text=gray] at (13.5,  2.2) {I};
-\node[left=4pt, font=\small\itshape, text=gray] at (13.5, -2.2) {Q};
+\node[left=4pt, font=\small\itshape, text=gray] at (13.5,  2.2) {X};
+\node[left=4pt, font=\small\itshape, text=gray] at (13.5, -2.2) {Y};
 
 \end{tikzpicture}
 \end{document}

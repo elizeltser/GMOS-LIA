@@ -1,0 +1,431 @@
+\chapter{Theory of the Gate-Modulated Readout}
+\label{ch:theory}
+This chapter follows the gas signal from the catalytic reaction on the active
+pixel to the output of the lock-in amplifier. It derives how the reaction
+heat changes the transconductance of the sensing transistor, how this change
+is converted into a voltage and extracted by synchronous detection, how the
+active and the blind pixel are matched, and which noise limits the
+measurement. The resulting expressions set the design variables of the
+readout: the gate bias and excitation, the load resistor, the modulation
+frequency, and the detection bandwidth.
+
+\section{Catalytic Reaction and Heat Release}
+\label{sec:kinetics}
+% TODO (pending author review): reaction kinetics at trace concentration (Langmuir--Hinshelwood reduced to a pseudo-first-order rate, Arrhenius dependence on the heater temperature), the heat released on the active pixel, and the resulting temperature rise per unit concentration, alpha. The thermal balance is not repeated here; it is Eq.~\eqref{eq:heat_balance} in Section~\ref{sec:gmos}. Draft paragraph proposed in the reply of 2026-12-04.
+
+% ---------------------------------------------------------------------------
+% Material moved from intro.tex on 2026-11-28, when the introduction was
+% shortened, and moved from method.tex to this chapter on 2026-12-04.
+% Kept as written; to be revised.
+% ---------------------------------------------------------------------------
+
+
+\section{Readout Configuration}
+\label{sec:readout_config}
+% TODO: revise and expand with the bench setup and the board circuit.
+The biasing and signal readout of CMOS-based thermal sensors have been
+explored in~\cite{zviagintsev2017air,avraham2020part2,bukshish2025readout}.
+Two readout topologies are used: a diode-connected (2T) configuration, in
+which the gate and the drain are shorted~\cite{avraham2020part2}, and an
+amplification (3T) configuration~\cite{zviagintsev2017air,bukshish2025readout},
+for which the small-signal equations of the device are derived
+in~\cite{zviagintsev2017air}.
+In the present work, the 3T connection is adopted: the gate is driven
+separately from the drain, and each drain is connected through a series
+resistor, as in the differential pair of~\cite{bukshish2025readout}. Unlike
+that readout, the gate voltage is not held constant; a small sinusoidal
+excitation is added to the \gls{dc} gate bias
+(Section~\ref{sec:approach}). The drain current then
+follows~\eqref{eq:subthreshold_current}, with $V_{\mathrm{GS}}$ and
+$V_{\mathrm{DS}}$ set independently.
+
+The differential readout circuit used to extract this signal is shown in
+Figure~\ref{fig:differential_3t}. The gates of the two transistors are
+connected together and driven by the \gls{dc} bias $V_G$ with the small
+sinusoid $v_g\sin(\omega_{\mathrm{ref}}t)$ from the reference of the lock-in
+amplifier; the gates are not connected to the drains. Each drain is biased
+through $R_s$ from its own source, $V_{D,\mathrm{act}}$ or
+$V_{D,\mathrm{bld}}$, and the two drains feed a differential amplifier,
+followed by a \gls{bpf} and the lock-in amplifier. The heaters are driven by
+separate constant \gls{dc} voltages, $V_{H,\mathrm{act}}$ and
+$V_{H,\mathrm{bld}}$.
+
+\begin{figure}[H]
+  \centering
+  \includestandalone[width=\linewidth]{graphics/differential_3t_readout}
+  \caption[Differential 3T readout circuit]{Differential 3T readout
+           circuit of the GMOS sensor pair in the laboratory setup. The
+           gates of the active pixel (with catalyst) and the blind pixel
+           (without catalyst) share the \gls{dc} bias $V_G$ with a small
+           sinusoid from the lock-in reference. Each drain is biased
+           through $R_s$ from a separate source, and the drain voltages
+           form the input of the differential amplifier, \gls{bpf} and
+           \gls{lia} chain. The heaters are driven by separate constant
+           \gls{dc} voltages.}
+  \label{fig:differential_3t}
+\end{figure}
+
+The choice of the biasing resistor $R_s$ must satisfy the requirement that
+the voltage drop across it remains negligible relative to the transistor output
+impedance, formally:
+
+\begin{equation}
+  R_s \ll r_{ds} = \frac{\partial v_{\mathrm{ds}}}{\partial i_d}
+  \label{eq:bias_condition}
+\end{equation}
+
+Additionally, when a chemical reaction shifts $V_{\mathrm{th}}$ and hence $I_D$,
+the resulting current variation must be small enough that the operating point
+does not move significantly. As described by \eqref{eq:subthreshold_current},
+a threshold shift $\delta V_{\mathrm{th}}$ produces a fractional current change
+$\delta I_D / I_D = \delta V_{\mathrm{th}} / (nV_T)$. Requiring this to remain
+small imposes:
+
+\begin{equation}
+  R_s \gg \frac{nV_T}{I_D}
+  \label{eq:Rs_condition}
+\end{equation}
+
+An upper bound on $R_s$ follows from the requirement that the transistor
+remains in subthreshold saturation, $V_{\mathrm{DS}} \geq 3V_T$, at the largest
+drain current reached during operation, $I_{D,\mathrm{max}}$, including the
+signal swing $g_m v_g$. With the drain supply voltage $V_D$, this gives
+\begin{equation}
+  R_s \leq \frac{V_D - 3V_T}{I_{D,\mathrm{max}} + g_m v_g}.
+  \label{eq:Rs_upper}
+\end{equation}
+A larger $R_s$ collapses $V_{\mathrm{DS}}$ when the pixel temperature, and
+hence the drain current, rises.
+
+A lower bound on $R_s$ follows from the noise of the resistor. The signal
+developed across $R_s$, $g_m v_g R_s$, grows linearly with $R_s$, whereas its
+Johnson noise in a bandwidth $\Delta f$ grows only with $\sqrt{R_s}$:
+\begin{equation}
+  \mathrm{SNR}_{R_s} = \frac{g_m v_g R_s}{\sqrt{4k_BTR_s\,\Delta f}}
+    \propto \sqrt{R_s}.
+  \label{eq:snr_johnson}
+\end{equation}
+The load resistor is therefore chosen as large as~\eqref{eq:Rs_upper} allows.
+
+In this work, $R_s = 330\,\mathrm{k\Omega}$ is
+used, which satisfies~\eqref{eq:Rs_upper} over the full range of heater
+voltages. Both blind and active resistors must
+match in value so that the differential output defined in \eqref{eq:diff_voltage}
+is not corrupted by a resistor mismatch.
+
+\subsection{Thermal Sensitivity of the Small-Signal Response}
+\label{sec:thermal_sensitivity}
+In the proposed readout, the gas response is carried by the small-signal
+response of the transistor to the gate excitation. In subthreshold, with
+$V_{\mathrm{DS}} > 3V_T$ and channel-length modulation included as a factor
+$(1 + \lambda V_{\mathrm{DS}})$, the small-signal parameters follow
+from~\eqref{eq:subthreshold_current}~\cite{zviagintsev2017air}:
+\begin{equation}
+  g_m = \frac{\partial I_D}{\partial V_{\mathrm{GS}}} = \frac{I_D}{nV_T},
+  \qquad
+  g_{ds} = \frac{\partial I_D}{\partial V_{\mathrm{DS}}} = \lambda I_D = \frac{1}{r_o},
+  \label{eq:small_signal_params}
+\end{equation}
+where $g_m$ is the transconductance, $g_{ds}$ the output conductance,
+$\lambda$ the channel-length modulation parameter, and $r_o$ the output
+resistance of the transistor.
+
+A gate signal $v_g$ at $f_{\mathrm{ref}}$, small compared with $nV_T$, produces
+a drain-current signal $i_d = g_m v_g$. With the drain connected through
+$R_s$, the drain-voltage signal is
+\begin{equation}
+  v_d = -g_m \left(r_o \parallel R_s\right) v_g \approx -g_m R_s v_g,
+  \label{eq:vd_small_signal}
+\end{equation}
+where the approximation uses $R_s \ll r_o$ from~\eqref{eq:bias_condition}.
+This is the opposite limit to the voltage readout analyzed
+in~\cite{zviagintsev2017air}, in which the transistor is biased by a current
+source with an output resistance much larger than $r_o$, so that the signal
+scales with $r_o$ instead of $R_s$.
+
+Since $V_T = k_BT/q$, the transconductance in~\eqref{eq:small_signal_params}
+depends on temperature through both $I_D$ and $V_T$. With $n$ and $R_s$
+assumed independent of temperature, \eqref{eq:alpha_T} gives
+\begin{equation}
+  \frac{1}{g_m}\frac{\partial g_m}{\partial T}
+    = \frac{1}{I_D}\frac{\partial I_D}{\partial T} - \frac{1}{T}
+    = \alpha_T - \frac{1}{T},
+  \label{eq:gm_tempco}
+\end{equation}
+so a temperature change $\Delta T$ of the pixel changes the amplitude of the
+drain signal by
+\begin{equation}
+  \frac{\Delta v_d}{v_d} = \left(\alpha_T - \frac{1}{T}\right)\Delta T.
+  \label{eq:vd_tempco}
+\end{equation}
+For matched active and blind pixels with equal $g_m$, $R_s$ and $v_g$, only
+the reaction term of~\eqref{eq:diff_temperature} remains in the difference
+of the two drain signals:
+\begin{equation}
+  v_{d,\mathrm{active}} - v_{d,\mathrm{blind}}
+    \approx -g_m R_s v_g \left(\alpha_T - \frac{1}{T}\right)
+      \frac{P_{\mathrm{reaction}}}{G_{\mathrm{th,arms}}}.
+  \label{eq:diff_small_signal}
+\end{equation}
+The reaction changes the amplitude of the drain signal and not its phase.
+Once the phase of the lock-in amplifier is zeroed, the response therefore
+appears in the $X$ output~\eqref{eq:X}. The term $1/T$ reduces the
+sensitivity; its size relative to $\alpha_T$ depends on the operating point
+through~\eqref{eq:alpha_T}.
+
+\section{Lock-In (LIA) Operation Principles}
+\label{sec:lia_principles}
+% TODO: revise; moved from intro.tex
+Lock-in amplifiers are used to detect and measure low-amplitude \gls{ac} signals even
+in the presence of strong background noise~\cite{srs_aboutlias}. The technique is based on
+phase-sensitive measurement, which enables detecting the frequency component of
+the signal and its relative phase while rejecting other noisy frequencies. The
+lock-in approach typically requires three elements: a waveform generator, a
+mixer, and a low-pass filter. The waveform generator produces a periodic signal
+of frequency $f_{\mathrm{ref}}$ that modulates the target signal and also serves as an
+internal reference signal.
+
+\begin{equation}
+  V_{\mathrm{ref}} = V \sin(2 \pi f_{\mathrm{ref}} t + \phi_{\mathrm{ref}} )
+  \label{eq:ref_signal}
+\end{equation}
+The reference is also described by its angular frequency
+\begin{equation}
+  \omega_{\mathrm{ref}} = 2\pi f_{\mathrm{ref}},
+  \label{eq:omega_ref}
+\end{equation}
+which is the label used for the reference oscillator in
+Figure~\ref{fig:lia_schematic}.
+
+The mixer multiplies the target signal and the reference signal. The resulting
+signal is fed into a low-pass filter that rejects any non-\gls{dc} components of the
+mixed signal, leaving a slow-varying \gls{dc} signal that is proportional to the
+instantaneous amplitude of the target signal. In the following proposed
+architecture of a lock-in amplifier mentioned in~\cite{xu2009impedance}
+one may find an analog implementation of such a measurement.
+
+\begin{sidewaysfigure}[p]
+    \centering
+    \includestandalone[width=\textheight]{graphics/lia_schematic}
+    \caption[LIA block diagram]{Dual-channel lock-in amplifier block
+             diagram, structured analogously to a heterodyne receiver.
+             After pre-amplification and band-pass filtering, the signal
+             is split into two parallel phase-sensitive detection
+             channels. Each channel multiplies by one of two orthogonal
+             reference signals---$\sin(2\pi f_{\mathrm{ref}}t)$ for the
+             X channel and $\cos(2\pi f_{\mathrm{ref}}t)$ for
+             the Y channel---both derived from the reference
+             oscillator. Low-pass filtering then yields the DC components
+             $X$ and $Y$.}
+    \label{fig:lia_schematic}
+\end{sidewaysfigure}
+
+A current reference frequency is fed through an unknown impedance translated to
+a voltage through an op-amp based transconductance amplifier. The signal is
+then passed through a \gls{bpf} (which is optional and is mainly used to reject
+any frequencies that are higher or lower than the reference signal's
+frequency). The resulting signal is fed into two mixers with the same reference
+frequency (with $\pi / 2$ phase difference). Then the resulting signal is
+filtered through a \gls{lpf} to obtain the \gls{dc} component. We can analyze
+the result by denoting the mixer output signals as:
+
+\begin{align}
+  x(t) &= V_\mathrm{sig}\sin(2\pi f_\mathrm{sig}t + \phi_\mathrm{sig})
+          \cdot\sin(2\pi f_\mathrm{ref}t + \phi_\mathrm{ref})
+          \nonumber\\
+       &= \frac{V_\mathrm{sig}}{2}\left[
+            \cos\left(2\pi(f_\mathrm{sig}-f_\mathrm{ref})t
+                      +\phi_\mathrm{sig}-\phi_\mathrm{ref}\right)
+          - \cos\left(2\pi(f_\mathrm{sig}+f_\mathrm{ref})t
+                      +\phi_\mathrm{sig}+\phi_\mathrm{ref}\right)
+          \right]
+          \label{eq:X_channel}\\
+  y(t) &= V_\mathrm{sig}\sin(2\pi f_\mathrm{sig}t + \phi_\mathrm{sig})
+          \cdot\cos(2\pi f_\mathrm{ref}t + \phi_\mathrm{ref})
+          \nonumber\\
+       &= \frac{V_\mathrm{sig}}{2}\left[
+            \sin\left(2\pi(f_\mathrm{sig}+f_\mathrm{ref})t
+                      +\phi_\mathrm{sig}+\phi_\mathrm{ref}\right)
+          + \sin\left(2\pi(f_\mathrm{sig}-f_\mathrm{ref})t
+                      +\phi_\mathrm{sig}-\phi_\mathrm{ref}\right)
+          \right]
+          \label{eq:Y_channel}
+\end{align}
+When $f_\mathrm{sig} = f_\mathrm{ref}$, the difference-frequency argument
+$2\pi(f_\mathrm{sig}-f_\mathrm{ref})t$ vanishes, so the \gls{dc} terms reduce
+to constant phase offsets $\cos(\phi_\mathrm{sig}-\phi_\mathrm{ref})$ and
+$\sin(\phi_\mathrm{sig}-\phi_\mathrm{ref})$ respectively. The sum-frequency
+terms, oscillating at $2f_\mathrm{ref}$, are attenuated by the \gls{lpf},
+leaving the \gls{dc} outputs:
+\begin{align}
+  X &= \frac{V_\mathrm{sig}}{2}\cos(\phi_\mathrm{sig}-\phi_\mathrm{ref})
+                   \label{eq:X}\\
+  Y &= \frac{V_\mathrm{sig}}{2}\sin(\phi_\mathrm{sig}-\phi_\mathrm{ref})
+                   \label{eq:Y}
+\end{align}
+
+\subsection{System Sensitivity}
+\label{sec:sensitivity}
+The drain signal of~\eqref{eq:vd_small_signal} is amplified by the
+differential amplifier with gain $G$ and demodulated. When the phase of the
+lock-in amplifier is aligned with the signal, $Y$ is close to zero and the
+magnitude $R$ equals $X$ (Section~\ref{sec:gas_exposure}). Because the
+instrument reports rms values~\cite{srs_sr860}, a gate excitation of peak
+amplitude $v_g$ gives
+\begin{equation}
+  R = \frac{G R_s v_g}{\sqrt{2}}\left[g_m(T_0) + \Delta g_m\right],
+  \label{eq:R_output}
+\end{equation}
+where $g_m(T_0)$ is the transconductance at the operating temperature $T_0$
+and $\Delta g_m$ is its change caused by the reaction. With the temperature
+rise of the active pixel written as $\Delta T = \alpha C$, where $C$ is the gas
+concentration and $\alpha$ is the temperature rise per unit concentration
+(Section~\ref{sec:kinetics}), \eqref{eq:gm_tempco} gives
+$\Delta g_m = g_m(\alpha_T - 1/T)\,\alpha C$. Subtracting the baseline measured
+without gas leaves a response proportional to the concentration,
+\begin{equation}
+  \Delta R = \frac{G R_s v_g}{\sqrt{2}}\, g_m\left(\alpha_T - \frac{1}{T}\right)\alpha\, C
+           = S\,C,
+  \label{eq:sensitivity}
+\end{equation}
+which defines the system sensitivity $S$. The sensitivity grows linearly
+with the electrical parameters $v_g$ and $R_s$, without a change of the
+heater power. The gate amplitude is limited by the small-signal condition
+$v_g \ll nV_T$, and the load resistor by~\eqref{eq:Rs_upper}.
+% TODO: the paper and the CSV headers give the gate amplitude as 5 mV; the SR860 sine output is set in rms. State whether v_g is 5 mV rms or peak.
+
+\subsection{Detection Bandwidth}
+\label{sec:enbw}
+The noise in the demodulated output is set by the noise density at the
+input of the lock-in amplifier around $f_{\mathrm{ref}}$ and by the
+\gls{enbw} of the low-pass filter. For a cascade of
+identical RC stages of time constant $\tau$, the \gls{enbw} is $1/(4\tau)$,
+$1/(8\tau)$, $3/(32\tau)$ and $5/(64\tau)$ for filter slopes of 6, 12, 18 and
+24~dB/oct, respectively~\cite{srs_sr860}. For white noise of density $e_n$
+at the input, the rms noise of $X$ is approximately
+$e_n\sqrt{\mathrm{ENBW}}$~\cite{srs_sr860}. A longer time constant lowers the
+noise but slows the response: a single RC stage requires about five time
+constants to settle~\cite{srs_sr860}. Steeper slopes reject interference
+close to $f_{\mathrm{ref}}$ with a shorter time constant than a single
+stage~\cite{srs_sr860}.
+
+\subsection{Information in the Quadrature Output}
+\label{sec:quadrature}
+% TODO (pending author review): what Y at the gate carrier contains (electrical phase of the drain node, phase difference between the mismatch and the signal phasors) and where the reaction dynamics appear (envelope of R(t)). Draft argument in the reply of 2026-12-04. Heater and dual modulation are in the future-work section of Chapter~\ref{ch:conclusion}.
+
+\section{Differential Detection and Matching}
+\label{sec:matching}
+\label{sec:sensing}
+The gas response is measured as the change in the demodulated difference
+between the drain signals of an active and a blind pixel, recorded at a fixed
+operating point while the gas concentration is changed. The GMOS performs thermal-offset subtraction by reading the differential drain
+voltage between a blind and an active pixel. A catalyst layer is applied to the
+active pixel, while both pixels experience the same ambient temperature, supply
+noise, and heater-induced thermal background. Taking their difference therefore
+isolates only the additional threshold-voltage shift caused by the gas
+reaction:
+
+\begin{align}
+  \Delta V_{\mathrm{out}} &= V_A - V_B
+                              \label{eq:diff_voltage_def}\\
+  \Delta V_{\mathrm{out}} &= \left(I_{\mathrm{D,blind}} - I_{\mathrm{D,active}}\right) R_s
+                              \label{eq:diff_voltage}
+\end{align}
+
+where $V_A$ and $V_B$ are the drain voltages of the active and blind pixels,
+and $R_s$ is the series resistor.
+Sensing in differential mode suppresses the residual common-mode noise and
+thermal effects experienced by both transistors, leaving behind only the
+voltage change attributable to the catalytic reaction on the active pixel.
+
+The cancellation in~\eqref{eq:diff_temperature} assumes identical pixels.
+Because of fabrication mismatch, the two transistors respond differently to a
+common change of temperature. The heater sensitivity of each transistor,
+\begin{equation}
+  S_{\mathrm{th}}(V_{\mathrm{GS}}) \equiv
+    \frac{\partial I_D}{\partial V_H} = k_h \frac{\partial I_D}{\partial T},
+  \label{eq:heater_sensitivity}
+\end{equation}
+where $V_H$ is the heater voltage and $k_h = \partial T/\partial V_H$,
+depends on the gate bias through $\alpha_T$ in~\eqref{eq:alpha_T}. The pixels
+are matched by biasing both transistors at the gate voltage
+$V_{\mathrm{GS}}^{*}$ at which the two sensitivities are equal, so that a
+common change $\Delta V_H$ of the heater voltages produces no differential
+current:
+\begin{equation}
+  \Delta I_{D,\mathrm{diff}} =
+    \left[S_{\mathrm{th,act}}(V_{\mathrm{GS}}^{*})
+        - S_{\mathrm{th,bld}}(V_{\mathrm{GS}}^{*})\right]\Delta V_H \approx 0.
+  \label{eq:matching}
+\end{equation}
+Since $g_m = I_D/(nV_T)$, equal heater sensitivities of the drain current
+imply equal heater sensitivities of the transconductance only if the drain
+currents and the slope factors of the two transistors are also equal.
+% TODO: confirm that the drain currents were matched at V_GS* in the measurements, and state it in Section~\ref{sec:op_point}.
+
+At $V_{\mathrm{GS}}^{*}$, the blind pixel carries no reaction term, and the
+differential small-signal current contains a static mismatch and the gas
+response:
+\begin{equation}
+  \Delta i_{d,\mathrm{diff}}(t) =
+    \left[\Delta g_{m,\mathrm{mis}} + \Delta g_m(C)\right] v_g
+    \sin(\omega_{\mathrm{ref}} t),
+  \label{eq:diff_current_ac}
+\end{equation}
+where $\Delta g_{m,\mathrm{mis}} = g_{m,\mathrm{act}} - g_{m,\mathrm{bld}}$.
+After demodulation, the mismatch term gives a constant baseline,
+$G R_s v_g \Delta g_{m,\mathrm{mis}}/\sqrt{2}$, which is removed by referring
+the response to the baseline measured before the gas is introduced. The
+remaining output is proportional to $\Delta g_m(C)$ and therefore to $C$.
+A change of the mismatch during a measurement, for example by a drift of the
+operating point, cannot be distinguished from a gas response; this sets the
+drift limit discussed in Section~\ref{sec:lod}.
+
+\section{Noise and Choice of the Modulation Frequency}
+\label{sec:noise_theory}
+The input-referred noise density of the readout is modeled as the sum of a
+flicker component and a white component,
+\begin{equation}
+  e_n(f) = \sqrt{\frac{A}{f} + e_w^2},
+  \label{eq:noise_model}
+\end{equation}
+where $A$ is the flicker-noise coefficient and $e_w$ is the white noise
+density. The two components are equal at the corner frequency
+$f_c = A/e_w^2$. Above $f_c$, the noise in the demodulated output follows
+from $e_n(f_{\mathrm{ref}})$ and the \gls{enbw} (Section~\ref{sec:enbw}).
+
+In the gate-modulated readout, the sensitivity~\eqref{eq:sensitivity} does
+not depend on $f_{\mathrm{ref}}$: the gate excitation reaches the drain
+through the transconductance and does not pass through the thermal response
+of the pixel. At a fixed \gls{enbw}, the signal-to-noise ratio
+$\Delta R/\sigma_R$ is therefore maximized by placing $f_{\mathrm{ref}}$
+where the measured noise density, including interference lines, is lowest.
+This excludes the region below $f_c$ and the mains frequency and its
+harmonics. An upper limit is set by the pole formed by $R_s$ and the
+capacitance of the drain node, above which the drain signal, and with it
+$S$, decreases.
+
+The lock-in amplifier does not reject a fluctuation of the gain of the
+sensor in the same way as additive noise. A fluctuation $\delta g_m(t)$ of
+the transconductance, caused for example by a drift of the pixel temperature
+or of the heater supply, multiplies the carrier:
+\begin{equation}
+  i_d(t) = \left[g_m + \delta g_m(t)\right] v_g \sin(\omega_{\mathrm{ref}} t).
+  \label{eq:multiplicative}
+\end{equation}
+A spectral component of $\delta g_m$ at frequency $f_m$ appears in sidebands at
+$f_{\mathrm{ref}} \pm f_m$ and, after demodulation, at $f_m$. Components with
+$f_m$ inside the detection bandwidth pass to the output together with the gas
+signal, independently of the choice of $f_{\mathrm{ref}}$. They are suppressed
+only to the extent that they are common to both pixels and cancel
+in~\eqref{eq:matching}. Slow multiplicative fluctuations, and the drift of the
+mismatch term in~\eqref{eq:diff_current_ac}, therefore remain the limit of the
+readout at long time scales.
+
+\section{Response Dynamics}
+\label{sec:dynamics}
+% TODO (pending author review): time response of R(t) to a concentration step: LIA filter settling, thermal pole of the membrane, reaction, and gas mixing in the chamber; which of them sets the rise time of the measured plateaus. Depends on the review of Sections~\ref{sec:kinetics} and~\ref{sec:lod}.
+
+\section{Limit of Detection}
+\label{sec:lod}
+% TODO (pending author review): definition of the detection limit for short recordings (baseline and plateaus of 1.5--3 min): noise of a step estimated from two windows, linear-drift removal, autocorrelation, extrapolated vs. demonstrated limit. Draft in the reply of 2026-12-04.

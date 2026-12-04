@@ -60,9 +60,9 @@ The GMOS is always connected with the **3T method**: gate and drain are driven i
 - **LIA amplitude (`SLVL`)** is the amplitude of the (AC) signal applied on top of that offset.
 - Each **drain** is connected to a resistor of approximately **330 kΩ**, whose other end is connected to an **SCU channel** (SCU1 or SCU2). The SCU sets the DC drain bias and measures the drain current.
 - The two **drains** also feed the two inputs of a **differential amplifier (Stanford Research SR560)**. Its output drives the **SR860 LIA input**.
-- All stages are **AC coupled**.
-- **SR560 settings (as of the 2026-10-07 noise-spectrum/R-spectrum measurements):** **DC coupled, no band-pass filter** (bypassed), gain **500 V/V** (reduced from 1000 V/V after it overloaded the LIA's ±1V input range around 170 Hz during an R-spectrum sweep; originally documented as gain 20 with a 300 Hz-1 kHz band-pass — that no longer reflects the live bench setup). The SR560 is a manual bench instrument, not under GPIB/software control (not in `devices.json`); its live gain/coupling/filter settings can drift from this note — verify on the instrument before trusting this for quantitative work.
-- Because the SR560 is now DC coupled, the LIA's own input coupling (`ICPL`) must be set to **AC** (not the `LIAInstrumentConfig` default of DC) whenever its output feeds the LIA directly, or the amplified DC offset overloads the LIA input. See `ate_lia/configs/lia_noise_scan.example.toml`.
+- **Coupling (bench setup):** the whole signal path is **AC coupled**, and a **band-pass filter** is placed right before the LIA input. The LIA's own input coupling (`ICPL`) is set to **AC** as well; this is not the `LIAInstrumentConfig` default (DC), so configs that feed the LIA set it explicitly (see `ate_lia/configs/lia_noise_scan.example.toml`).
+- **SR560 gain:** 500 V/V (reduced from 1000 V/V after it overloaded the LIA's ±1 V input range around 170 Hz during an R-spectrum sweep, 2026-10-07). The SR560 is a manual bench instrument, not under GPIB/software control (not in `devices.json`); verify its gain, coupling and filter on the instrument before quantitative work.
+- The readout board (`schematics/LIA-Readout/`) is planned with a **DC-coupled** signal path; the AC coupling above applies to this bench setup only.
 
 ### PSU Channel / Transistor Mapping
 
