@@ -1,71 +1,212 @@
 \chapter{Methods}
 \label{ch:method}
-This section describes the methods used in the project.
+This chapter describes the laboratory setup in which the gate-modulated
+readout of Chapter~\ref{ch:theory} was implemented, and the procedure by
+which the sensor was measured. Each part of the setup is related to the
+requirement of the theory that it serves. The chapter then describes how the
+operating point and the modulation frequency were selected, how the pixels
+were balanced before a measurement, and how the gas response was recorded
+and evaluated.
+% TODO (author): add a photograph of the measurement setup
 
-\section{Measurement Setup and Procedure}
-\label{sec:measurement}
-\subsection{Laboratory Test Setup}
+\section{Laboratory Setup}
 \label{sec:lab_setup}
-Both transistors are connected in the 3T configuration. Their gates share a
-single \gls{dc} bias, on top of which the reference output of the lock-in
-amplifier adds a small sinusoid at $f_{\mathrm{ref}}$. Each drain is connected
-through a series resistor $R_s$ to an adjustable voltage source, which sets
-the \gls{dc} drain bias and measures the \gls{dc} drain current. The heater of
-each pixel is driven by its own \gls{dc} voltage source, so that the
-temperatures of the two pixels can be set independently.
+The sensor die carries six \gls{gmos} pixels. Each measurement uses one
+active and one blind pixel of the same die. Several dies were measured, and
+the pair of pixels differed between them. The die and the pair used are
+stated with each result in Chapter~\ref{ch:results}. A voltage of 5~V is applied between the supply and the ground pins
+of the die whenever it is powered. This supply biases the protection
+circuits of the die against electrostatic discharge.
+% TODO: add the package or socket of the die. Record the die and pixel pair with each result in Chapter results.
 
-The two drain voltages feed a differential amplifier, whose output is
-demodulated by the lock-in amplifier into $X$ and $Y$~\eqref{eq:X},
-\eqref{eq:Y}, or equivalently into the magnitude $R = \sqrt{X^2 + Y^2}$ and
-the phase $\theta = \arctan(Y/X)$. In the laboratory setup, the signal path is
-\gls{ac} coupled, and a \gls{bpf} around the reference frequency is placed
-directly before the input of the lock-in amplifier, so that the \gls{dc}
-difference between the drains does not reach the demodulator. The readout
-board developed in this work is planned with a \gls{dc}-coupled signal path.
+Both transistors are connected in the 3T configuration of
+Figure~\ref{fig:differential_3t}. Their gates are tied together and driven by
+the sine output of the lock-in amplifier. The \gls{dc} offset of this output
+sets the gate bias $V_G$, and its amplitude sets the gate excitation $v_g$.
+The amplitude was 5~mV rms in all gas measurements, as set on the lock-in
+amplifier~\cite{srs_sr860}. The peak amplitude $v_g$ is therefore about
+7.1~mV. This value keeps the excitation inside the small-signal range
+required by~\eqref{eq:vd_small_signal}. With a slope factor of at least 1.5,
+$nV_T$ is at least 39~mV at room temperature and larger at the temperature
+of the pixel. The ratio $v_g/nV_T$ is therefore at most about 0.18. For the
+exponential characteristic~\eqref{eq:subthreshold_current}, the second
+harmonic of the drain current is then at most about 4.5\% of the
+fundamental. This harmonic lies at $2f_{\mathrm{ref}}$ and is rejected by
+the demodulator. The same non-linearity enlarges the fundamental by less
+than 0.5\% and raises the mean drain current by less than 1\%.
+% TODO: the bound n >= 1.5 relies on the uncited range in Section 1.2
+% TODO (examiner): with v_g = 7.1 mV peak, g_m R_s v_g is about 0.48 V peak at room temperature (g_m about 205 uS) while the DC V_DS is about 0.46 V (3.1 V - 8 uA x 330 kOhm), so the drain would swing to about 0 V. At the pixel temperature (about 400 K, g_m about 155 uS) the swing is about 0.36 V. Check the actual DC drain voltage and the drain-side non-linearity.
+% TODO: state the gate offset V_G used in the gas measurements (0.7 V in the recordings of 2026-10-21; 1.0 V in the validation listed in ate_lia/FSD.md)
 
-\subsection{Selection of the Operating Point}
+Each drain is connected through a 330~k$\Omega$ resistor $R_s$ to a channel
+of its own Keysight B2962A source-measure unit. The source-measure unit sets
+the \gls{dc} drain supply $V_D$ of 3.1~V and measures the \gls{dc} drain
+current. The value of $R_s$ satisfies the upper bound~\eqref{eq:Rs_upper} at
+the drain current of about 8~$\mu$A used in this work.
+% TODO (examiner): with v_g = 7.1 mV peak, g_m v_g is about 1.5 uA at room temperature and eq. Rs_upper gives about 320 kOhm, below 330 kOhm. At about 400 K (g_m v_g about 1.1 uA) it gives about 330 kOhm, with no margin. State I_D,max over the heater range and revise the claim that R_s satisfies the bound.
+current is also the quantity from which the transconductance
+$g_m = I_D/(nV_T)$ of~\eqref{eq:small_signal_params} follows. It is used to
+verify that the two transistors carry similar currents. Because each drain
+has its own source-measure unit, the two drain supplies can be set
+independently.
+% TODO: state how the slope factor n is obtained (for example from the subthreshold slope of the measured I-V curves)
+
+The heaters are driven by two channels of an HP~6624A power supply. Channel~1
+drives the heater of the active pixel and channel~3 the heater of the blind
+pixel. Both were set to about 2.9~V. With a heater resistance of about
+600~$\Omega$, each heater dissipates about 14~mW. The two heater voltages are
+set independently. This allows the heater balance of
+Section~\ref{sec:calibration} and the measurement of the heater sensitivity
+$S_{\mathrm{th}}$ of~\eqref{eq:heater_sensitivity} for each pixel.
+% TODO: cite the heater resistance (about 600 ohm, goikhman2023part3) or measure it with the heater_resistance experiment
+
+The two drain voltages are connected to the differential input of a
+Stanford Research Systems SR560 low-noise preamplifier, which serves the
+readout in several ways. Its high input impedance buffers the two drain
+nodes, whose source impedance is about $R_s$. The drain signal of each
+transistor therefore develops across $R_s$ alone, as assumed
+in~\eqref{eq:vd_small_signal}. The differential input forms the difference
+of the two drain voltages, which carries the differential signal of
+Section~\ref{sec:matching}. The preamplifier converts this difference into a
+single-ended voltage for the input of the lock-in amplifier, and amplifies
+it with the gain $G$ of~\eqref{eq:R_output}. Its input is \gls{ac}-coupled
+and its output is low-pass filtered. The
+\gls{ac} coupling removes the \gls{dc} difference between the drains, which
+would otherwise saturate the amplifier at the gain used. The low-pass filter
+removes noise far above $f_{\mathrm{ref}}$. Together they form the \gls{bpf}
+in front of the demodulator in Figure~\ref{fig:lia_schematic}. The gain was
+chosen for each test so that the output stays within the input range of the
+lock-in amplifier. A gain of 1000 overloaded that input near 170~Hz during a
+frequency sweep, and lower gains were used. Because the gain differs between
+tests, the outputs of the lock-in amplifier are divided by $G$
+in Chapter~\ref{ch:results} and reported at the input of the preamplifier.
+% TODO (author): confirm that the results are referred to the preamplifier input (divided by G), and record G in the header of every recording used in Chapter results.
+% TODO: state the SR560 filter settings (high-pass and low-pass corner frequencies and slopes) and cite the SR560 manual for its input impedance and noise
+
+The output of the preamplifier is demodulated by a Stanford Research Systems
+SR860 lock-in amplifier, whose input is also \gls{ac}-coupled. The same
+instrument generates the reference that drives the gates, so that the
+excitation and the demodulation share one oscillator. The low-pass filter of
+the demodulator was set to a time constant of 300~ms with a slope of
+24~dB/oct. According to Section~\ref{sec:enbw}, this gives an \gls{enbw} of
+$5/(64 \cdot 300~\text{ms}) \approx 0.26$~Hz. The outputs $X$, $Y$, $R$ and
+$\theta$ were read every 0.5~s. The instrument reports rms
+values~\cite{srs_sr860}, which is accounted for in~\eqref{eq:R_output}.
+% TODO: confirm the time constant (300 ms) and the 0.5 s sampling for the measurements reported in the paper; both are from the recording headers of 2026-10-21
+
+The gas measurements were made in a closed chamber with a volume of 6~L. A
+fan inside the chamber mixes the gas. Ethylene was injected from a
+calibrated cylinder with 100~\text{ppm} of ethylene. Opening the valve for
+8~s raises the concentration in the chamber by 1~\text{ppm}~\cite{ashkar2025pdpt}.
+The concentration was verified at the exhaust of the chamber by gas
+chromatography with flame-ionization detection. According to
+Section~\ref{sec:kinetics}, the rise time of the response to an injection is
+set by the mixing of the gas in the chamber.
+% TODO (examiner): add the carrier gas, humidity and temperature in the chamber, the flow behind 8 s per ppm and whether the chamber is the one of ashkar2025pdpt, how a closed chamber has an exhaust, how sub-ppm steps were injected (valve openings shorter than 8 s), and the number of recordings and repetitions
+% TODO: cite the GC-FID verification (references 22 and 23 of the LIA paper); confirm that the fan is the one powered by channel 4 of the HP 6624A (7 V in the ate_lia config)
+
+\section{Automation of the Measurements}
+\label{sec:automation}
+All instruments except the SR560 are controlled over a GPIB bus by a Python
+package written in this work. The package contains a driver for each
+instrument and one routine for each experiment of this chapter. These
+include the current--voltage sweeps, the operating-point and
+heater-sensitivity sweeps, the noise spectrum, the balancing procedure and
+the gas recording. Each routine writes its data to a CSV file, together with
+the settings of all instruments at the start of the recording. During a gas
+recording, the operator marks every injection with a key press, and the time
+of the mark is stored in the same file. The settings of the SR560 are not
+under software control and were recorded by hand. The safe ranges of the
+heater and drain voltages are enforced in software, so that an automated
+search cannot drive the pixel outside them.
+
+\section{Selection of the Operating Point}
 \label{sec:op_point}
 The operating point is defined by the heater voltages, the gate bias, and the
 drain bias. It was selected in two steps. First, the heater voltage and the
 gate bias were swept, and the drain current--voltage characteristic of each
-transistor was recorded at every combination; this locates the bias range in
+transistor was recorded at every combination. This locates the bias range in
 which both transistors conduct in subthreshold. Second, at candidate points,
 the change in the drain current caused by a small step of the heater voltage
 was measured for both transistors, which gives the thermal sensitivity of the
-current at that point.
+current at that point. The heater voltage of one pixel at a time was raised
+by 1~mV and held for 1~s, and the drain current was averaged before and after
+the step. The ratio of the current change to the voltage step is the heater
+sensitivity $S_{\mathrm{th}}$ of~\eqref{eq:heater_sensitivity}. The gate bias
+at which the sensitivities of the active and the blind pixel are equal is the
+matched bias $V_{\mathrm{GS}}^{*}$ of~\eqref{eq:matching}. The residual
+mismatch at the chosen bias is trimmed with the heater voltages, as described
+in Section~\ref{sec:calibration}.
+% TODO: confirm that the 1 mV / 1 s defaults of lia_offset_sensitivity_sweep were used
 
-\subsection{Calibration and Drift}
+\section{Choice of the Modulation Frequency}
+\label{sec:freq_choice}
+According to Section~\ref{sec:noise_theory}, the sensitivity does not depend
+on the modulation frequency, and the frequency is chosen where the noise
+density at the input of the demodulator is lowest. The noise spectrum was
+therefore measured with the gate excitation switched off and the filters
+bypassed. The output of the preamplifier was sampled at 5~kS/s. Its
+amplitude spectral density was computed and referred to the input. The model
+of~\eqref{eq:noise_model} was fitted to the bins that are free of
+interference lines, which gives the flicker coefficient $A$, the white noise
+density $e_w$ and the corner frequency $f_c$. The modulation frequency was
+then placed above $f_c$, in a band free of the 50~Hz mains line and its
+harmonics. Two such bands were used, and the measurements were made at
+518~Hz and at 224~Hz. The measured spectrum is presented in
+Chapter~\ref{ch:results}.
+This spectrum characterizes the noise of the instruments. Its fitted white
+noise density, referred to the input of the preamplifier, is at most
+4~nV/$\sqrt{\text{Hz}}$, the bound set by the measurement. This density is
+far below the thermal noise of $R_s$ and the channel noise of the
+transistors estimated in Section~\ref{sec:noise_theory}. The white floor of
+the complete readout is therefore set by the sensor and its load resistors,
+and the measurement of the instruments serves to locate their flicker corner
+and their interference lines.
+% TODO: cite the SR560 input noise specification (4 nV/sqrt(Hz) at 1 kHz) from its manual.
+% TODO (examiner): with the excitation off, this spectrum cannot show the multiplicative noise of Section noise_theory. Consider a noise measurement of X and Y with the carrier on at the operating point.
+
+\section{Calibration and Drift}
 \label{sec:calibration}
 Before each gas exposure, the measurement is brought to a balanced and stable
 state. The phase of the lock-in amplifier is zeroed, so that the signal
 appears in $X$ and $Y$ is close to zero. A residual mismatch between the
 pixels then appears as a slow drift of $X$. To minimize it, the heater
 voltages of the active and the blind pixel are adjusted one at a time in small
-steps, and a step is kept only if it reduces the slope of $X$ over time; the
-phase is zeroed again after every step. The selected point is then observed
-for a longer period without further adjustment, to confirm that the drift
-remains low. The residual drift, and the shift of the operating point between
-measurement sessions, were characterized separately in recordings during which
-no setting was changed.
+steps, and a step is kept only if it reduces the slope of $X$ over time. The
+phase is zeroed again after every step. In the automated version of this
+procedure, the slope of $X$ is fitted over windows of 30~s. A step of 5~mV is
+applied when the magnitude of the slope exceeds 0.5~$\mu$V/s, and the heater
+voltages are kept within 25~mV of their starting value. The selected point is
+then observed for a longer period without further adjustment, to confirm
+that the drift remains low. When the drift at the starting point was already
+below the threshold, no adjustment was made. The residual drift, and the shift of the
+operating point between measurement sessions, were characterized separately
+in recordings during which no setting was changed. In these recordings, the
+drift is the slope of a straight line fitted to $X$. Its standard error is
+corrected for the correlation of consecutive samples
+with~\eqref{eq:n_eff}.
+% TODO: confirm which balancing parameters were used in the reported measurements (the values above are the defaults of lia_differential_calibration in ate_lia/FSD.md)
 
-\subsection{Gas Exposure}
+\section{Gas Exposure and Data Analysis}
 \label{sec:gas_exposure}
 At the calibrated operating point, $X$, $Y$, and $\theta$ are recorded
 continuously while gas is introduced and removed, and the time of each
 insertion and removal is marked in the recording. Because the phase is zeroed
-before every recording (Section~\ref{sec:calibration}), $Y$ remains close to
-zero and the magnitude $R$ equals $X$; only $R$ is therefore evaluated. The
-response to a gas is the change in $R$ between the marked events, relative to
-the baseline before the insertion.
+before every recording, as described in Section~\ref{sec:calibration}, $Y$
+remains close to zero and the magnitude $R$ equals $X$. Only $R$ is therefore
+evaluated. The response to a gas is the change in $R$ between the marked
+events, relative to the baseline before the insertion.
 
-\section{LIA Performance Parameters Tailored to GMOS}
-Params tailored ...
+Each recording starts with a baseline of about 100~s with the fan running.
+Ethylene is then injected in cumulative steps, spaced 90 to 190~s apart, so
+that the response reaches a plateau before the next injection. At the end of
+a recording, the lid of the chamber is opened and the output returns to the
+baseline. The recordings are kept short because the drift of the output
+grows with time, as discussed in Section~\ref{sec:lod}.
 
-\subsection{How to Modulate the Gate of the Sensing GMOS Transistor}
-% TODO: gate excitation: DC bias, AC amplitude, distortion
-
-\subsection{How to Optimize the Modulation Frequency}
-% TODO: choice of the modulation frequency relative to the 1/f corner and the band-pass
-
-\subsection{How to Optimize Operation Point of the MOS}
-optimize operation point
+The response to each step, $\Delta R$, is the mean of the last 40 samples of
+its plateau minus the mean of the preceding plateau. The sensitivity $S$ is
+the slope of a straight line fitted to $\Delta R$ against the cumulative
+concentration. The noise $\sigma$ is the standard deviation of $R$ in the
+baseline window, and the detection limit follows from~\eqref{eq:lod}.
+% TODO: relate the baseline sigma to the noise of a step defined in Section~\ref{sec:lod} (effective sample size of the 40-sample window, drift between the two windows)

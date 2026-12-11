@@ -18,7 +18,14 @@ reaction heat adds a component whose phase depends on the time constant of the
 reaction, so that measurements at two or more heater frequencies could
 separate the thermal and the chemical time constants and provide a phase
 signature of the gas. A heater current $I_0 + i\cos(2\pi f_h t)$ dissipates
-Joule power at $f_h$ and at $2f_h$, with an amplitude ratio of $i/(4I_0)$; the
+Joule power at $f_h$ and at $2f_h$, with an amplitude ratio of $i/(4I_0)$. The
 modulation depth $i/I_0$ is therefore limited by the acceptable distortion.
 This scheme was not tested, because it was not needed for the detection of
 ethylene reported in Chapter~\ref{ch:results}.
+
+In this work, the heaters are held at a constant voltage, which costs more
+power than the duty-cycled heating of previous work. Gate modulation does not
+require a constant heater. The heater could be pulsed, and the gate-modulated
+readout performed during the heating pulse, once the pixel has reached its
+operating temperature. The length of such a pulse would have to cover the
+thermal settling of the membrane and the settling of the lock-in filter.

@@ -31,6 +31,6 @@ Wait for the author to confirm or edit the outline.
 
 ## 4. Self-check and report
 
-- Run the §5 pattern list of `writing-style.md` over your own draft and fix hits.
+- Run the §5 pattern list of `writing-style.md` over your own draft, including every item of its "Author's rules" list, and fix hits. Check sentence by sentence for semicolons, parenthetical asides and sentences over about 30 words.
 - Build if LaTeX is available; otherwise say it was not run.
 - Report: what was written (file and line range), the TODOs left, and any value disagreement found. Suggest running the `thesis-examiner` agent on the result.

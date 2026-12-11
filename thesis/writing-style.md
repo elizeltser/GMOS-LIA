@@ -58,6 +58,17 @@ Structure:
 - Em-dashes as the default connector (weak).
 - Bold phrases inside paragraphs (see §4).
 
+Author's rules (from the review of 2026-12-05; these override softer guidance above):
+- **Short sentences.** One idea per sentence. A sentence that carries a list of clauses ("It derives how A, how B, how C, and which D…") is split into several sentences. As a rule of thumb, split anything over about 30 words.
+- **No semicolons in prose.** Two clauses joined by ";" become two sentences. This also applies to the sentence after an equation.
+- **No parenthetical asides.** Do not put notes in "( … )" inside a sentence. If the content matters, write it as part of the sentence; if it does not, drop it. Parentheses remain for equation numbers, acronym definitions and mathematical expressions.
+- **No repeated openings.** Do not start consecutive sentences or list items with the same construction ("One field… One field… One field…", "This… This…"). Vary the structure or merge the sentences.
+- **Lead with the thesis's own focus.** In motivation text, state the focus of this work first (low-concentration ethylene detection for agriculture) and treat other applications briefly.
+- **Citations where they are used.** Do not open a section with a paragraph that lists many papers without context. Cite the few works that founded the topic in the overview, and cite every other paper at the statement it supports. Do not cite a paper before the text reaches a point it supports; keep a `% TODO` noting where it will fit instead.
+- **Plain, complete names in symbols.** Write subscripts in full where they label a component: $V_{D,\mathrm{active}}$, $V_{H,\mathrm{blind}}$, not `act`/`bld`.
+- **No lists for setups and methods.** Describe every element of a setup in paragraphs, saying what it does and how it relates to the theory (for example, why an amplifier is there and which theoretical requirement it serves). Bullet lists only for a short list of genuinely parallel items, such as the contributions.
+- **Order of the chapters.** Theory chapters do not refer to measured results or name the instruments before the chapter that introduces the setup. Theory gives the definitions; the setup and results chapters apply them.
+
 Do not remove: hedging that matches real uncertainty, the passive voice where it is apt, definitions, symbols, equations, numbers, citations, and standard transitions used normally.
 
 ## 6. Citations

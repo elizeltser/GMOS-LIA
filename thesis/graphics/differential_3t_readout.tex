@@ -21,9 +21,9 @@
 
   %% --- Drains: R_s up to the drain-bias sources ---
   \draw (Qa.drain) -- ++(0,0.5) coordinate (Da);
-  \draw (Da) to[R, l=$R_s$, *-o] ++(0,2.2) node[above, font=\small] {$V_{D,\mathrm{act}}$};
+  \draw (Da) to[R, l=$R_s$, *-o] ++(0,2.2) node[above, font=\small] {$V_{D,\mathrm{active}}$};
   \draw (Qb.drain) -- ++(0,0.5) coordinate (Db);
-  \draw (Db) to[R, l_=$R_s$, *-o] ++(0,2.2) node[above, font=\small] {$V_{D,\mathrm{bld}}$};
+  \draw (Db) to[R, l_=$R_s$, *-o] ++(0,2.2) node[above, font=\small] {$V_{D,\mathrm{blind}}$};
 
   %% --- Signal chain ---
   \node[blk] (amp) at (3.5,5.6) {Differential\\amplifier};
@@ -46,10 +46,10 @@
   \draw[-latex, dashed] (lia.south) -- ++(0,-0.6) node[below, font=\scriptsize, align=center] {reference\\to gates};
 
   %% --- Heaters: separate constant DC sources ---
-  \draw (-0.6,-3.6) node[left, font=\small] {$V_{H,\mathrm{act}}$}
-        to[short, o-] (0,-3.6) to[R, l=$R_{H,\mathrm{act}}$] (2.4,-3.6) -- ++(0,-0.4) node[ground] {};
-  \draw (6.4,-3.6) node[left, font=\small] {$V_{H,\mathrm{bld}}$}
-        to[short, o-] (7,-3.6) to[R, l=$R_{H,\mathrm{bld}}$] (9.4,-3.6) -- ++(0,-0.4) node[ground] {};
+  \draw (-0.6,-3.6) node[left, font=\small] {$V_{H,\mathrm{active}}$}
+        to[short, o-] (0,-3.6) to[R, l=$R_{H,\mathrm{active}}$] (2.4,-3.6) -- ++(0,-0.4) node[ground] {};
+  \draw (6.4,-3.6) node[left, font=\small] {$V_{H,\mathrm{blind}}$}
+        to[short, o-] (7,-3.6) to[R, l=$R_{H,\mathrm{blind}}$] (9.4,-3.6) -- ++(0,-0.4) node[ground] {};
 
 \end{circuitikz}
 \end{document}

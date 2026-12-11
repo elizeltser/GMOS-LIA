@@ -8,36 +8,37 @@ the outline of the following chapters.
 
 \section{Research Motivation and Challenges}
 \label{sec:motivation}
-Various industrial and agricultural applications require gas detection systems
-that are low-cost, mass-producible, and power-efficient. Depending on the use
-case, gas sensing may involve coarse detection for safety monitoring, accurate
-measurement of chemical composition, or continuous concentration tracking for
-process control. One critically important application domain is personnel
-safety: many hazardous gases are imperceptible to human senses yet toxic at
-trace concentrations. Gases such as $\mathrm{CO}$, $\mathrm{NO}_2$, and
-$\mathrm{H}_2\mathrm{S}$ are poisonous even at \text{ppm}-level
-concentrations, while flammable gases such as $\mathrm{CH}_4$ and
-$\mathrm{H}_2$, and asphyxiants such as $\mathrm{CO}_2$ and $\mathrm{N}_2$,
-pose life-threatening risks in confined spaces. Gas sensors can therefore
-provide early warning before concentration levels reach dangerous
-thresholds. Another major application area is air-quality monitoring: urban
-pollution networks track $\mathrm{NO}_x$ and $\mathrm{SO}_2$. Indoor-air
-sensors measure volatile organic compound (VOC) and $\mathrm{CO}_2$ levels
-and climate monitoring stations record greenhouse gases. Gas sensing is equally
-prominent in industrial settings, including $\mathrm{O}_2$ monitoring for
-combustion optimization, trace-gas management in semiconductor cleanrooms, and
-process control in chemical reactors. One field that is continuously gaining
-importance is agricultural gas sensing.
+Ethylene ($\mathrm{C}_2\mathrm{H}_4$) is a plant hormone that regulates the
+ripening and senescence of fruits and vegetables. The produce emits it
+during storage and transport, and its concentration indicates the state of
+ripening. Monitoring ethylene along the food supply chain can therefore
+reduce spoilage and food
+waste~\cite{kaur2024ethylene,shlenkevitch2020foodwaste,ashkar2025pdpt}.
+Produce responds to ethylene at concentrations below 1~\text{ppm}, so a
+useful sensor must resolve such concentrations. A sensor for this task
+should also be low-cost, mass-producible and power-efficient, so that it can
+be placed in storage rooms and transport containers.
+% TODO: check that kaur2024ethylene supports the physiological response below 1 ppm and the emission during storage
+The present study addresses the detection of ethylene at low concentrations
+with the \gls{gmos} sensor.
+
+Gas sensors are needed in many other fields as well. They warn of toxic,
+flammable and asphyxiating gases such as $\mathrm{CO}$, $\mathrm{H}_2\mathrm{S}$,
+$\mathrm{CH}_4$ and $\mathrm{CO}_2$, some of which are poisonous at
+\text{ppm}-level concentrations. Air-quality and climate networks track
+$\mathrm{NO}_x$, $\mathrm{SO}_2$, \glspl{voc} and greenhouse gases, and
+industry monitors $\mathrm{O}_2$ and trace gases in combustion control,
+semiconductor cleanrooms and chemical reactors.
 % TODO: cite sources for the application examples above
 
-Three main types of gas sensors are in use: catalytic (combustion-based),
-optical (non-dispersive infrared, NDIR), and electrochemical sensors.
+Three main types of gas sensors are in use: catalytic sensors, which
+measure the heat of combustion, optical \gls{ndir} sensors, and
+electrochemical sensors.
 % TODO: metal-oxide sensors are discussed below as the most widely used type; reconcile with "three main types" and cite a review
-Ideal gas sensing nevertheless remains an open research problem. Key
-challenges include selectivity (the ability to distinguish between chemically
-similar gases), sensitivity (detection at sub-\text{ppm} to \text{ppb}
-concentration levels), stability (resistance to drift and aging), and power
-efficiency.
+Ideal gas sensing nevertheless remains an open research problem. The main
+challenges are selectivity, which is the ability to distinguish between
+chemically similar gases, sensitivity at sub-\text{ppm} to \text{ppb}
+concentrations, stability against drift and aging, and power efficiency.
 
 \gls{mox} sensor technology is currently the most widely used method for
 electronic gas sensing. Its operating principle is based on a heated
@@ -49,26 +50,15 @@ drift~\cite{bulemo2025selectivity}.
 These limitations motivate the development of alternative gas-sensing
 technologies with improved stability, power consumption, and selectivity.
 
-The present study focuses on the detection of ethylene at low
-concentrations with the \gls{gmos} sensor, motivated by the importance of
-ethylene detection in agriculture and along the food supply
-chain~\cite{kaur2024ethylene,shlenkevitch2020foodwaste,ashkar2025pdpt}.
-
 \section{The GMOS Gas Sensor}
 \label{sec:gmos}
-The \gls{gmos} sensor was first reported in 2018 as a pellistor-like gas
-sensor based on a micromachined \gls{cmos}
-transistor~\cite{nemirovsky2018pellistor}. Its chemical and physical design,
-its thermal and chemical modeling, and the effect of humidity on its
-operation were described in a four-part
-series~\cite{shlenkevitch2020part1,avraham2020part2,goikhman2023part3,avraham2024part4}.
-Later work addressed the selective sensing of gas mixtures by signal
-filtering and machine-learning
-classification~\cite{krayden2022tinyml,krayden2023mixtures}, an integrated
-analog readout circuit~\cite{bukshish2025readout}, bimetallic catalysts for
-ethylene detection~\cite{ashkar2025pdpt}, the surface chemistry of the
-platinum catalytic layer~\cite{ashkar2025xps}, and drift compensation on an
-embedded processor~\cite{tinyml2025drift}.
+The \gls{gmos} is a pellistor-like gas sensor built on a micromachined
+\gls{cmos} transistor. It was first reported in
+2018~\cite{nemirovsky2018pellistor}. The theory of the sensor was developed
+in a four-part series. Its chemical aspects are treated
+in~\cite{shlenkevitch2020part1} and extended in~\cite{goikhman2023part3}.
+The physical aspects are treated in~\cite{avraham2020part2}, and the effect
+of humidity in~\cite{avraham2024part4}.
 
 The sensing element of each \gls{gmos} pixel is an \gls{nmos} transistor
 fabricated in a standard \gls{cmos}-\gls{soi} process and released by a
@@ -92,7 +82,8 @@ not consumed by it and do not appear in the net reaction equation. On an
 active pixel, the catalyst allows the reaction to occur at a temperature
 lower than the ignition threshold $T^*$ of the specific gas being sampled.
 The embedded heater raises the pixel to an operating temperature at which the
-gas reacts on the catalyst. The released heat raises the temperature of the
+gas reacts on the catalyst. This temperature is called the light-off
+temperature of the catalytic reaction, and it lies below $T^*$. The released heat raises the temperature of the
 active pixel, which shifts the threshold voltage $V_{\mathrm{th}}$ of the
 transistor and changes its drain
 current~\cite{nemirovsky2018pellistor,avraham2024part4}. Because the ignition
@@ -155,7 +146,7 @@ is~\cite{goikhman2023part3}
 \end{equation}
 where $V_{\mathrm{GS}}$ and $V_{\mathrm{DS}}$ are the gate-source and
 drain-source voltages, $V_T = k_BT/q$ is the thermal voltage, and $n$ is the
-slope factor (typically $1.5$--$2.5$).
+slope factor, which typically lies between 1.5 and 2.5.
 % TODO: source for the range of n
 The pre-exponential factor depends on temperature as
 \begin{equation}
@@ -186,36 +177,34 @@ drain current increases with temperature.
 \label{sec:prev_readout}
 In previous work, the heater was operated in a pulsed, duty-cycled mode.
 Because the thermal time constant of the pixel is small, a heating pulse of
-1~s every 100~s (a duty cycle of 1\%) is sufficient and reduces the power
-consumption to 300~$\mu$W~\cite{avraham2020part2}. Pulsed heating also
-maintains the catalytic activity~\cite{ashkar2025pdpt}, and heating restores
-the activity of a platinum layer exposed to airborne
-contaminants~\cite{ashkar2025xps}.
+1~s every 100~s is sufficient. This duty cycle of 1\% reduces the power
+consumption to 300~$\mu$W~\cite{avraham2020part2}.
+% TODO: place later, where it supports a statement: pulsed heating maintains the catalytic activity (ashkar2025pdpt), and heating restores the activity of a Pt layer exposed to airborne contaminants (ashkar2025xps). A candidate location is the board requirement to raise the heater voltage for restoring the catalytic layer.
 
 All published readout circuits measure the gas response as a quasi-static
 voltage difference between an active and a blind pixel. In the early
 characterization of the sensor, the transistor was connected in a
 diode-connected (2T) configuration, with the gate shorted to the drain, and
 was supplied with a constant current~\cite{avraham2020part2}. A bridge-like front
-end biases both transistors in subthreshold, removes the common baseline
-current, and injects a calibration current of tens of nanoamperes to cancel
-the residual mismatch between the pixels~\cite{avraham2024part4}. An
+end biases both transistors in subthreshold and removes the common baseline
+current. It also injects a calibration current of tens of nanoamperes to
+cancel the residual mismatch between the pixels~\cite{avraham2024part4}. An
 integrated readout designed for the sensor connects the two transistors as a
-differential pair in a three-terminal configuration, with the gates held at a
-constant voltage, a bias current of 5~$\mu$A per branch, and 250~k$\Omega$
-resistive drain loads, followed by an instrumentation amplifier with
-selectable gain~\cite{bukshish2025readout}. With this readout, 14~\text{ppm}
-of ethanol was detected at heater temperatures of 190~$^\circ$C and
-240~$^\circ$C, with sensitivities of approximately 0.13 and
-0.3~mV/\text{ppm}, respectively, after normalization to the amplifier
-gain~\cite{bukshish2025readout}. The same study concluded that the sensor and
+differential pair in a three-terminal configuration. Its gates are held at a
+constant voltage, each branch carries a bias current of 5~$\mu$A, and the
+drains are loaded by 250~k$\Omega$ resistors. An instrumentation amplifier
+with selectable gain follows the pair~\cite{bukshish2025readout}. With this
+readout, 14~\text{ppm} of ethanol was detected at heater temperatures of
+190~$^\circ$C and 240~$^\circ$C. After normalization to the amplifier gain,
+the sensitivities were approximately 0.13 and 0.3~mV/\text{ppm},
+respectively~\cite{bukshish2025readout}. The same study concluded that the sensor and
 its readout should be fabricated as separate dies, because their process
 requirements conflict~\cite{bukshish2025readout}.
 
 The noise and drift that remain in the measured signal have been treated
 after acquisition: a Kalman filter and a small neural-network classifier
 running on a microcontroller were applied to the sampled
-signal~\cite{krayden2023mixtures}, and a quantized temporal convolutional
+signal~\cite{krayden2022tinyml,krayden2023mixtures}, and a quantized temporal convolutional
 network was proposed to compensate drift in real time~\cite{tinyml2025drift}.
 
 In all of these schemes, the gas signal is a slow change of a \gls{dc} level.
@@ -241,27 +230,75 @@ are held at a constant \gls{dc} voltage instead of being pulsed. Because the
 transconductance of a subthreshold transistor depends on its temperature, the
 gas response appears as a difference between the small-signal
 transconductances of the two transistors. This difference is recovered by
-synchronous detection at the modulation frequency, which is placed above the
-flicker-noise corner of the transistors, within a narrow detection bandwidth.
+synchronous detection at the modulation frequency, within a narrow detection
+bandwidth. The modulation frequency is placed above the flicker-noise corner
+of the readout electronics.
 
 In the published \gls{gmos} work reviewed in
 Section~\ref{sec:prev_readout}, the sensor has not been read out with a
 modulated excitation and synchronous detection. In the proposed scheme,
 common-mode disturbances such as supply, ambient-temperature, and heater
-fluctuations are rejected twice: first by the active--blind pair and then by
-the narrow-band detection.
-% TODO (review): the narrow-band detection rejects only fluctuations faster than the detection bandwidth; slower ones modulate g_m and pass with the signal (see Section~\ref{sec:lockin_intro}). Consider qualifying "rejected twice".
- The phase of the detected signal provides a second
-output that can be used for calibration. The scheme also introduces design
+fluctuations are rejected by the active--blind pair, to the extent that they
+are correlated between the two pixels. Those that are faster
+than the detection bandwidth are rejected a second time by the narrow-band
+detection. The phase of the detected signal provides a second
+output that can be used for calibration.
+% TODO (examiner): this claim is not supported until the section on the quadrature output (sec:quadrature) is written; remove it or support it there
+The scheme also introduces design
 variables that were fixed implicitly in \gls{dc} operation: the modulation
 frequency and amplitude, the gate bias, the drain load, and the matching
 between the pixels. The method was implemented first with laboratory
-instruments and is the basis of a dedicated readout board developed in this
-work, both described in Chapter~\ref{ch:method}.
+instruments, described in Chapter~\ref{ch:method}. It is also the basis of a
+dedicated readout board developed in this work.
+% TODO: reference the readout-board chapter once it exists
 
 \section{Modulation of the Gate Instead of the Heater}
 \label{sec:why_gate}
-% TODO (pending author review): argument for gate modulation instead of heater (temperature) modulation, and for the 3T instead of the 2T configuration. The draft argument is in the reply of 2026-12-04; to be written after approval.
+A synchronous readout requires a modulated excitation. Two quantities of
+the \gls{gmos} can be modulated: the heater power and the gate voltage. A
+modulated heater changes the temperature of the pixel periodically. The
+temperature, however, follows the heater power only through the thermal
+response of the membrane. According to~\eqref{eq:heat_balance}, this
+response is a low-pass filter with the time constant
+$\tau_{\mathrm{th}} = C_{\mathrm{th}}/G_{\mathrm{th,arms}}$. A thermal time
+constant of 12~ms was measured for a micromachined transistor sensor in
+air~\cite{zviagintsev2017air}. Simulations of the \gls{gmos} pixel give
+4.2~ms~\cite{goikhman2023part3}, and about 8~ms in humid
+air~\cite{avraham2024part4}. The corresponding corner frequencies,
+$1/(2\pi\tau_{\mathrm{th}})$, lie between about 13 and 38~Hz. Above the
+corner, the temperature swing decreases in proportion to
+$1/(\omega\tau_{\mathrm{th}})$. At 500~Hz, it is about 13 to 38 times
+smaller than at low frequency. The amplitude of a flicker-noise density, in
+contrast, falls only in proportion to $1/\sqrt{f}$. Above the thermal corner,
+the signal-to-noise ratio of heater modulation therefore decreases with
+frequency, and the best modulation frequency lies at a few tens of hertz. At
+these frequencies, the flicker noise of the readout electronics is large.
+% TODO: cite a typical flicker-noise corner of a low-noise readout, or refer to the measured corner once Chapter 4 is written
+
+A modulated gate voltage reaches the drain current electrically, through the
+transconductance of the transistor. It does not pass through the thermal
+response of the membrane, and the modulation frequency can be placed above
+the flicker-noise corner of the readout electronics. The additive noise of
+the amplifiers, their offsets and the slow drift of the drain voltages then
+fall outside the detection band. Driving the high-impedance gate requires
+negligible power.
+
+Gate modulation has two costs. First, the gas does not modulate the carrier
+directly. The reaction heat changes the transconductance slowly, and this
+change appears as a slow variation of the amplitude of the carrier. Every
+other slow fluctuation of the transconductance appears in the same way. In
+subthreshold, $g_m = I_D/(nV_T)$, so the low-frequency fluctuations of the
+drain current, including the flicker noise of the transistor itself, move
+$g_m$ by the same relative amount. These multiplicative fluctuations are not
+rejected by the lock-in detection, as shown in
+Section~\ref{sec:noise_theory}. The active--blind pair cancels only their
+part that is common to both pixels. The flicker noise of the two transistors
+is uncorrelated and does not cancel. Second, the heaters are held at a
+constant temperature instead of being pulsed. Continuous heating consumes
+considerably more power than the duty-cycled heating of previous work.
+Combining gate modulation with pulsed heating is discussed as future work in
+Chapter~\ref{ch:conclusion}.
+% TODO (author): confirm the framing of the power trade-off
 
 \section{Lock-In Detection}
 \label{sec:lockin_intro}
@@ -275,9 +312,9 @@ scaled down. It degrades the \gls{snr} of \gls{cmos}-based sensors such as
 
 A lock-in amplifier measures a low-amplitude \gls{ac} signal in the presence
 of strong background noise by phase-sensitive detection~\cite{srs_aboutlias}. A periodic reference
-of frequency $f_{\mathrm{ref}}$ modulates the quantity to be measured; the
+of frequency $f_{\mathrm{ref}}$ modulates the quantity to be measured. The
 detected signal is multiplied by the reference and by a copy shifted by
-$90^\circ$, and low-pass filtering of the two products leaves two \gls{dc}
+$90^\circ$. Low-pass filtering of the two products leaves two \gls{dc}
 values, $X$ and $Y$, proportional to the two orthogonal components of the signal
 at $f_{\mathrm{ref}}$. Noise outside the filter bandwidth around
 $f_{\mathrm{ref}}$ is rejected, so that a measurement placed above the
@@ -285,38 +322,28 @@ flicker-noise corner avoids the $1/f$ region. The detection equations and
 their implementation for the \gls{gmos} are given in
 Chapter~\ref{ch:theory}.
 
-The lock-in amplifier rejects noise that is added to the signal outside the
-detection bandwidth. Noise that changes the gain of the sensor itself is not
-rejected in the same way. A slow fluctuation of the transconductance, caused
-for example by a drift of the pixel temperature or of the heater supply,
-multiplies the carrier and therefore appears in sidebands close to
-$f_{\mathrm{ref}}$, inside the detection bandwidth and together with the gas
-signal. Such multiplicative fluctuations are suppressed only to the extent
-that they are common to the active and the blind pixel, which is the purpose
-of the differential readout (Section~\ref{sec:matching}).
-
 \section{Thesis Outline}
 \label{sec:outline}
-Chapter~\ref{ch:theory} develops the theory of the gate-modulated readout:
-the heat released by the catalytic reaction, its transduction into a change
-of the transconductance, the lock-in extraction of that change, the matching
-of the active and the blind pixel, and the noise and the detection limit of
-the measurement. Chapter~\ref{ch:method} describes the laboratory setup, the
-measurement procedure, and the design of the readout board. The results are
-presented in Chapter~\ref{ch:results}, and Chapter~\ref{ch:conclusion}
-concludes the thesis and outlines future work.
+Chapter~\ref{ch:theory} develops the theory of the gate-modulated readout.
+It follows the heat released by the catalytic reaction to a change of the
+transconductance, and this change to the output of the lock-in amplifier. It
+then treats the matching of the active and the blind pixel, the noise, and
+the detection limit. Chapter~\ref{ch:method} describes the laboratory setup
+and the measurement procedure. The results are presented in
+Chapter~\ref{ch:results}. Chapter~\ref{ch:conclusion} concludes the thesis
+and outlines future work.
+% TODO: add the readout-board chapter to the outline once it exists
 
-The contributions of this thesis are:
+The contributions of this thesis are the following.
 \begin{itemize}
-  \item a readout of the \gls{gmos} sensor in the 3T configuration by gate
-        modulation and lock-in detection, with the heaters held at a constant
-        \gls{dc} voltage;
-  \item a procedure for selecting the operating point and for balancing the
-        active and the blind pixel so that the drift of the differential
-        output is minimized;
-  \item automated laboratory instrumentation for these measurements;
-  \item measurements of the response of the sensor to ethylene at sub-\text{ppm}
-        concentrations with this readout;
-  \item the design of a dedicated lock-in readout board.
+  \item A readout of the \gls{gmos} sensor by gate modulation and lock-in
+        detection, with the heaters held at a constant \gls{dc} voltage.
+  \item A procedure for selecting the operating point and for balancing the
+        active and the blind pixel, which minimizes the drift of the
+        differential output.
+  \item Automated laboratory instrumentation for these measurements.
+  \item Measurements of the response of the sensor to ethylene at
+        sub-\text{ppm} concentrations with this readout.
+  \item The design of a dedicated lock-in readout board.
 \end{itemize}
 % TODO: add the key numbers (sensitivity, detection limit) to the contributions once the results chapter is written

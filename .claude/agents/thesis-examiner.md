@@ -31,7 +31,7 @@ The scope is given in the request. If it says "latest changes" or gives none, re
 6. **Results and discussion**: comparison with requirements and predictions, error bars or uncertainty, limitations stated honestly, conclusions not stronger than the results.
 7. **Literature**: missing obvious references (lock-in amplifier fundamentals, pellistor/MOX sensors, prior GMOS work), citations that do not support the sentence they are attached to, placeholder entries in `back/references.bib`. You may use WebSearch to check that a cited paper says what the text claims, or to name a reference that is missing — give the DOI, never an unverified reference.
 8. **Figures, tables, equations**: referenced in the text, captions self-contained, axes and units, symbols defined, readable at print size.
-9. **Writing**: structure, paragraph focus, terminology, the rules and the §5 pattern list in `writing-style.md`. Do not list every typo: give the pattern and two or three examples, and say that `/thesis-proofread` will catch the rest.
+9. **Writing**: structure, paragraph focus, terminology, the rules and the §5 pattern list in `writing-style.md`, including the "Author's rules" there (short sentences, no semicolons, no parenthetical asides, no repeated openings, citations placed where they are used, no lists for setups, no results before the setup chapter). Do not list every typo: give the pattern and two or three examples, and say that `/thesis-proofread` will catch the rest.
 
 ## Output
 
