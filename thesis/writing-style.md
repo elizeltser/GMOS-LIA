@@ -60,6 +60,7 @@ Structure:
 
 Author's rules (from the review of 2026-12-05; these override softer guidance above):
 - **Short sentences.** One idea per sentence. A sentence that carries a list of clauses ("It derives how A, how B, how C, and which D…") is split into several sentences. As a rule of thumb, split anything over about 30 words.
+- **Short enumerations, focused on this work.** A sentence that lists the challenges, requirements or properties of a field does not enumerate them all, and its items do not carry their own definitions ("selectivity, which is the ability to…, sensitivity at…, stability against…, and power efficiency"). Name only the items this work addresses, as bare nouns, in one short sentence ("This work … focuses on three of its challenges: detection at the ppb level, selectivity and drift."). Define a term later, where it is used.
 - **No semicolons in prose.** Two clauses joined by ";" become two sentences. This also applies to the sentence after an equation.
 - **No parenthetical asides.** Do not put notes in "( … )" inside a sentence. If the content matters, write it as part of the sentence; if it does not, drop it. Parentheses remain for equation numbers, acronym definitions and mathematical expressions.
 - **No repeated openings.** Do not start consecutive sentences or list items with the same construction ("One field… One field… One field…", "This… This…"). Vary the structure or merge the sentences.
