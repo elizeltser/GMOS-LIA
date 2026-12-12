@@ -69,12 +69,41 @@ air~\cite{avraham2020part2}. The transistor is therefore thermally isolated
 from the die. Each pixel also carries an embedded tungsten heating
 resistor~\cite{avraham2020part2,avraham2024part4} and, on its top surface, a
 catalytic layer of metal nanoparticles such as Pt, Pd, or bimetallic
-Pd-Pt~\cite{shlenkevitch2020part1,ashkar2025pdpt}. The die described
-in~\cite{ashkar2025pdpt} measures $1.6 \times 2.2$~mm and holds six identical
-pixels: four \emph{active} pixels coated with a catalyst and two \emph{blind}
-pixels without a catalyst, which serve as thermal references.
-% TODO: the pixel size differs between papers (213, 300 and 384 um); state the value of the die used in this work, with its source
-% TODO (author): add a photograph of the GMOS die and a figure of a pixel cross section
+Pd-Pt~\cite{shlenkevitch2020part1,ashkar2025pdpt}. The die used in this
+work is the one described in~\cite{ashkar2025pdpt}. It measures
+$1.6 \times 2.2$~mm and holds six identical pixels of
+$300 \times 300~\mu$m, shown in Figure~\ref{fig:gmos_die}. Four
+\emph{active} pixels are coated with a catalyst. The two \emph{blind} pixels
+carry no catalyst and serve as thermal references. The two pixel types
+differ only in the catalytic layer, as shown in
+Figure~\ref{fig:pixel_cross_section}. A gas measurement uses one active and
+one blind pixel and reads the difference between them.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\textwidth]{graphics/gmos_die.png}
+  \caption[The GMOS die]{Optical micrograph of the $1.6 \times 2.2$~mm
+    \gls{gmos} die with four active and two blind pixels of
+    $300 \times 300~\mu$m. The insets on the left show a blind pixel (top)
+    and an active pixel with its catalytic layer (bottom). Adapted
+    from~\cite{ashkar2025pdpt}.}
+  \label{fig:gmos_die}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.48\textwidth]{graphics/pixel_cross_section_active.png}\hfill
+  \includegraphics[width=0.48\textwidth]{graphics/pixel_cross_section_blind.png}
+  \caption[Cross section of an active and a blind pixel]{Schematic cross
+    section of an active pixel (left) and a blind pixel (right). The
+    suspended stage carries the transistor and the heater and is held by two
+    arms. Only the active pixel has a catalytic layer, on which ethylene is
+    oxidized and releases heat. Drawn from the mechanical model of the pixel
+    in ANSYS prepared in previous work of the group.}
+  \label{fig:pixel_cross_section}
+\end{figure}
+% TODO (author): cite the paper in which the ANSYS mechanical model of the pixel was published, if any; confirm that the die micrograph is Figure 2 of ashkar2025pdpt
+% TODO: the heater (tungsten, about 600 ohm) and the TMOS made of 29 transistors in parallel are stated in the speaker notes of that presentation; add them here only with a citable source
 
 The \gls{gmos} detects gas through an exothermic combustion reaction on the
 catalytic layer. Catalysts are substances that speed up a reaction but are
@@ -281,7 +310,8 @@ response of the membrane, and the modulation frequency can be placed above
 the flicker-noise corner of the readout electronics. The additive noise of
 the amplifiers, their offsets and the slow drift of the drain voltages then
 fall outside the detection band. Driving the high-impedance gate requires
-negligible power.
+negligible power. The heater voltage stays constant, so the membrane is not
+cycled thermally at the modulation frequency.
 
 Gate modulation has two costs. First, the gas does not modulate the carrier
 directly. The reaction heat changes the transconductance slowly, and this
@@ -318,7 +348,11 @@ $90^\circ$. Low-pass filtering of the two products leaves two \gls{dc}
 values, $X$ and $Y$, proportional to the two orthogonal components of the signal
 at $f_{\mathrm{ref}}$. Noise outside the filter bandwidth around
 $f_{\mathrm{ref}}$ is rejected, so that a measurement placed above the
-flicker-noise corner avoids the $1/f$ region. The detection equations and
+flicker-noise corner avoids the $1/f$ region. The mixing and the filtering
+can also be carried out digitally on a low-cost microcontroller. Such an
+instrument offers much of the functionality of a commercial bench lock-in
+amplifier~\cite{harvie2023olia}. This makes a dedicated lock-in readout
+for the sensor practical. The detection equations and
 their implementation for the \gls{gmos} are given in
 Chapter~\ref{ch:theory}.
 

@@ -1,3 +1,171 @@
-\chapter{Results}
+\chapter{Proof-of-Concept Results}
 \label{ch:results}
-Here are the results of the project.
+This chapter presents the laboratory measurements made with the bench setup
+of Chapter~\ref{ch:method}. It first characterizes the transistors and the
+noise of the readout, which define the operating point and the modulation
+frequency. It then presents the response of the sensor to ethylene, its
+calibration and its detection limit. The responses are given as measured at
+the output of the lock-in amplifier, as described in
+Section~\ref{sec:lab_setup}.
+% TODO (author): state the die and the pixel pair of each measurement in this chapter
+
+\section{Current--Voltage Characterization and Operating Point}
+\label{sec:res_iv}
+The current--voltage characteristics of the \gls{gmos} transistors have
+been measured repeatedly, in previous work of the group and in this work.
+The transfer characteristic $I_D(V_{\mathrm{GS}})$ was recorded at a fixed
+drain voltage for several heater voltages. In subthreshold, the drain
+current depends exponentially on the gate voltage, as described
+by~\eqref{eq:subthreshold_current}. The slope factor follows from the slope
+of $\ln I_D$ against $V_{\mathrm{GS}}$ in this region,
+$n = (1/V_T)\,\mathrm{d}V_{\mathrm{GS}}/\mathrm{d}\ln I_D$. A higher heater
+voltage raises the temperature of the pixel and shifts the characteristic to
+higher currents at the same gate voltage. This shift is the thermal
+sensitivity used for sensing. The output characteristic
+$I_D(V_{\mathrm{DS}})$ shows that the current saturates once
+$V_{\mathrm{DS}}$ exceeds a few $V_T$, as required by the readout of
+Section~\ref{sec:readout_config}.
+% TODO (author): add the I-V figures (transfer characteristics at several heater voltages, output characteristic) and the extracted slope factor n with its spread between transistors
+\begin{figure}[H]
+  \centering
+  \fbox{\parbox[c][5cm][c]{0.8\textwidth}{\centering Placeholder: transfer
+    characteristics $I_D(V_{\mathrm{GS}})$ at several heater voltages and
+    output characteristic $I_D(V_{\mathrm{DS}})$.}}
+  \caption[Current--voltage characteristics]{Current--voltage
+    characteristics of a \gls{gmos} transistor. Placeholder for the
+    measured curves.}
+  \label{fig:res_iv}
+\end{figure}
+
+% TODO (author): state the operating point of the gas measurements (gate bias, heater voltages, drain currents of about 8 uA at V_D = 3.1 V) from a valid recording. The recordings in Results/ of 2026-10-21 (drain currents of about 2 uA) are not valid and must not be used. Note: the 224 Hz recording of Figure fig:res_gas_224 has a baseline of about 139.3 mV, very close to the 138.9 mV of Results/H2B9_A100_D3V1_G700_F224_Oct21_2, which was taken at about 2 uA. Check whether the 224 Hz gas recording was taken at the 2 uA operating point; if so, fix or remove it.
+
+\section{Heater Sensitivity and Matching}
+\label{sec:res_matching}
+% TODO (pending author review): heater sensitivity of both pixels and the matching of Section~\ref{sec:matching}. Content proposed in the review of 2026-12-12.
+
+\section{Noise Spectrum and Choice of the Modulation Frequency}
+\label{sec:res_noise}
+The noise spectrum was measured as described in
+Section~\ref{sec:freq_choice}, at the operating point of the gas
+measurements with the drains supplied with 3.1~V. The gate excitation was
+switched off and the preamplifier filters were bypassed. The output of the
+preamplifier was sampled at 5~kS/s, and its amplitude spectral density was
+referred to the input. Figure~\ref{fig:res_noise} shows the result.
+% TODO (author): remeasure at V_D = 3.1 V. The spectrum in the LIA paper was taken at 2.7 V and is not valid.
+
+The model~\eqref{eq:noise_model} was fitted to the bins between the
+interference lines. The fit gives the flicker coefficient $A_f$, the white
+noise density $e_w$ and the corner frequency $f_c = A_f/e_w^2$. The mains
+line at 50~Hz and its odd harmonics dominate the region between 150 and
+650~Hz. The modulation frequencies were placed in two bands that are free
+of these lines and lie above $f_c$. The frequencies 224~Hz and 518~Hz were
+chosen in these bands.
+% TODO (author): fill in A_f, e_w and f_c from the new measurement, check that 224 Hz and 518 Hz still lie in quiet bands above f_c, and compare e_w with the floor estimated in Section~\ref{sec:noise_theory}
+\begin{figure}[H]
+  \centering
+  \fbox{\parbox[c][5cm][c]{0.8\textwidth}{\centering Placeholder: input-referred
+    noise spectral density at $V_D = 3.1$~V with the fitted
+    model~\eqref{eq:noise_model} and the two chosen modulation frequencies.}}
+  \caption[Noise spectrum of the readout]{Input-referred amplitude spectral
+    density of the differential readout with the gate excitation off.
+    Placeholder for the new measurement.}
+  \label{fig:res_noise}
+\end{figure}
+
+\section{Baseline Stability and Drift}
+\label{sec:res_drift}
+% TODO (pending author review): residual drift after balancing, Allan deviation and the noise of a step against the window length, following Section~\ref{sec:lod}.
+
+\section{Response to Ethylene}
+\label{sec:res_gas}
+Two recordings demonstrate the response of the sensor to ethylene. Each
+starts with a baseline of about 100~s in the closed chamber with the fan
+running. Ethylene is then added in cumulative steps. The response $\Delta R$
+of each step is the mean of the last 40 samples of its plateau, taken
+relative to the baseline, as described in Section~\ref{sec:gas_exposure}.
+The signal-to-noise ratio of a step is $\Delta R/\sigma$, where $\sigma$ is
+the standard deviation of the output without gas.
+
+Figure~\ref{fig:res_gas_518} shows the recording at 518~Hz. Two injections of
+5~ppm raised the concentration to 10~ppm, and four injections of 1~ppm
+raised it further to 14~ppm. The output rose with every injection. The
+response relative to the baseline grew from 15.6~$\mu$V at 5~ppm to
+68.1~$\mu$V at 14~ppm, and the signal-to-noise ratio grew from 21 to 93.
+The four steps of 1~ppm raised $R$ by 10.3, 6.8, 3.2 and 7.1~$\mu$V. Each of
+them was resolved in a single injection.
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{graphics/gas_response_518Hz.png}
+  \caption[Response to ethylene at 518~Hz]{Output $R$ of the lock-in
+    amplifier at $f_{\mathrm{ref}} = 518$~Hz during cumulative injections of
+    ethylene. The dashed lines mark the injections. The orange bar is the
+    mean of the baseline, and the green bars are the means of the last 40
+    samples of each plateau.}
+  \label{fig:res_gas_518}
+\end{figure}
+% TODO (author): state G, the die and the pixel pair of this recording. The trace looks smoother than the 224 Hz trace; state whether additional filtering was applied for the figure.
+
+Figure~\ref{fig:res_gas_224} shows the recording at 224~Hz. Here the
+concentration was raised in steps of 3, 2, 1 and 0.5~ppm, to a total of
+6.5~ppm. The response relative to the baseline was 506, 1203, 1495 and
+1653~$\mu$V, with signal-to-noise ratios between 12 and 38. The last step,
+0.5~ppm, raised $R$ by 158~$\mu$V and was resolved in a single injection
+above $3\sigma$. When the lid of the chamber was opened at the end of the
+recording, $R$ fell back towards the baseline. This confirms that the steps
+were caused by the gas.
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{graphics/gas_response_224Hz.png}
+  \caption[Response to ethylene at 224~Hz]{Output $R$ of the lock-in
+    amplifier at $f_{\mathrm{ref}} = 224$~Hz during cumulative injections of
+    3, 2, 1 and 0.5~ppm of ethylene, followed by the opening of the chamber
+    lid. The bars are defined as in Figure~\ref{fig:res_gas_518}.}
+  \label{fig:res_gas_224}
+\end{figure}
+% TODO (author): the 0.5 ppm step is 3.4 sigma in the LIA paper, but sigma = Delta R / SNR from the figure gives 42-44 uV and 3.6-3.8 sigma. State the sigma used.
+
+The two recordings were made at different operating conditions. Their
+baselines differ by a factor of about 40, and so do their responses per
+ppm. Their absolute responses are therefore not compared. Within each
+recording, the response grows monotonically with the concentration.
+% TODO (author): explain the difference between the two recordings (gain, die or pixel pair, balancing). According to Section~\ref{sec:noise_theory}, the sensitivity should not depend on f_ref.
+
+\section{Calibration and Detection Limit}
+\label{sec:res_lod}
+Figure~\ref{fig:res_calibration} shows the response of the 518~Hz recording
+against the cumulative concentration. A straight line fitted to the five
+points between 10 and 14~ppm has a slope of 6.49~$\mu$V/ppm, with a
+coefficient of determination of 0.969. The point at 5~ppm is shown but is
+not part of the fit. The slope is the sensitivity $S$ of~\eqref{eq:sensitivity} at the
+output of the lock-in amplifier. With the noise $\sigma = 0.74~\mu$V,
+\eqref{eq:lod} gives a detection limit of 340~ppb.
+
+This value has two limitations, following Section~\ref{sec:lod}. First, it
+extrapolates the line below the lowest concentration of the calibration.
+The fit has an intercept of $-22.2~\mu$V and crosses zero at about 3.4~ppm.
+The point at 5~ppm lies above the line, so the response at low concentration
+is not described by the fitted slope alone.
+% TODO (author, pending decision): fit range. The six points from 5 to 14 ppm give S = 5.88 uV/ppm, intercept -14.7 uV, R^2 = 0.990. Second, $\sigma$ is the noise of
+short windows. The plateaus are evaluated over 40 samples, or 20~s, and the
+steps are 90 to 190~s apart. The detection limit therefore holds at this time
+scale and does not include drift over longer periods. The 0.5~ppm step of
+Figure~\ref{fig:res_gas_224} was resolved directly, which supports a
+detection limit below 1~ppm.
+
+The noise of the calibration as a whole follows from the regression of
+Section~\ref{sec:lod}. Each point is the response of one step, with the
+noise $\sigma$ estimated within that measurement. The scatter of the points
+about the line is described by the residual standard
+deviation~\eqref{eq:syx}, and the uncertainty of the sensitivity
+by~\eqref{eq:sigma_S}.
+% TODO (author, review): values for the 10-14 ppm fit: s_y/x = 2.1 uV, about three times the window noise of 0.74 uV. sigma_S = 0.23 uV/ppm from the window noise, or 0.67 uV/ppm from s_y/x. With s_y/x, LOD = 3 s_y/x / S = 1.0 ppm and LOQ = 10 s_y/x / S = 3.3 ppm. With sigma = 0.74 uV, LOD = 0.34 ppm and LOQ = 1.1 ppm. Decide which noise is reported, and add the LOQ.
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.75\textwidth]{graphics/calibration_518Hz.png}
+  \caption[Calibration line at 518~Hz]{Response $\Delta R$ of the 518~Hz
+    recording against the cumulative ethylene concentration, with the fitted
+    line. The grey band marks $\pm\sigma$ of the noise.}
+  \label{fig:res_calibration}
+\end{figure}
+% TODO (author): the figure states that sigma = 0.74 uV was averaged over the 10-14 ppm plateaus, while Section gas_exposure defines sigma on the baseline. State which was used, and give sigma with its effective sample size (eq. n_eff).
+% TODO (author): with the intercept of -22.2 uV, consider a fit through the origin, a fit of the 1 ppm steps only (mean 6.85 uV/ppm), or a fit over 10-14 ppm, and report the uncertainty of S.

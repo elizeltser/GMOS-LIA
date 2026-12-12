@@ -18,8 +18,7 @@ On the active pixel, ethylene is oxidized on the Pd--Pt catalyst,
   \qquad \Delta H_c = -1411~\text{kJ/mol},
   \label{eq:ethylene_oxidation}
 \end{equation}
-where $\Delta H_c$ is the enthalpy of combustion.
-% TODO: cite the enthalpy of combustion of ethylene (e.g., NIST Chemistry WebBook)
+where $\Delta H_c$ is the enthalpy of combustion~\cite{ashkar2025pdpt}.
 The reaction follows the Lang\-muir--Hin\-shel\-wood mechanism, in which both
 ethylene and oxygen adsorb on the catalyst before they react. The rate per
 unit area is
@@ -47,10 +46,10 @@ pseudo-first-order rate,
 where $A_0$ is the pre-exponential factor, $R_{\mathrm{gas}}$ is the gas
 constant, and $E_a$ is an apparent activation energy. It combines the
 activation energy of the surface reaction with the adsorption enthalpies
-contained in $K_{\mathrm{E}}$ and $K_{\mathrm{O}}$. For the Pd--Pt catalyst,
-$E_a = 29$~kJ/mol.
+contained in $K_{\mathrm{E}}$ and $K_{\mathrm{O}}$. For ethylene on the Pd--Pt catalyst of the
+\gls{gmos}, $E_a = 29.7 \pm 1.1$~kJ/mol, lower than the 35.5~kJ/mol of Pt
+and the 50.8~kJ/mol of Pd~\cite{ashkar2025pdpt}.
 % TODO: cite a source for oxygen saturation of the Pd-Pt surface at trace ethylene (self-poisoning of Pt by ethylene is reported in the literature)
-% TODO: cite the source of E_a = 29 kJ/mol (check ashkar2025pdpt)
 
 The overall rate is limited either by the surface reaction or by the
 transport of the gas to the surface. Below the light-off temperature
@@ -67,13 +66,22 @@ diffusion flux to the surface,
 \end{equation}
 where $C$ is the concentration of ethylene in the gas and $k_m$ is the
 mass-transfer coefficient. This flux is proportional to the concentration and
-depends only weakly on temperature. The heaters in this work hold the active
+depends only weakly on temperature. The two limits are combined in the
+model of the \gls{gmos} response in~\cite{ashkar2025pdpt}, where the rate
+is proportional to $C/(1/k_s + \delta/D)$. Here $k_s$ is the surface
+reaction rate constant, $D$ the diffusion coefficient of the gas and
+$\delta$ the thickness of the stagnant gas film, so that $k_m = D/\delta$.
+In the reaction-controlled region, the response grows exponentially with
+temperature. In the diffusion-controlled region, it is nearly independent
+of temperature~\cite{schwartz1971catalytic,ashkar2025pdpt}. The ignition
+temperature marks the transition between them. The Pd--Pt catalyst moves
+this transition to lower temperatures than Pt~\cite{ashkar2025pdpt}. The heaters in this work hold the active
 pixel above the light-off temperature of ethylene on the Pd--Pt catalyst.
 The reaction is therefore diffusion-controlled at every concentration
 measured. In this regime, the kinetic parameters
 of~\eqref{eq:rate_first_order} do not enter the response. They determine
 only the light-off temperature.
-% TODO: cite the transition from reaction-limited to diffusion-limited combustion in catalytic sensors, the ignition temperature of ethylene on Pd-Pt (ashkar2025pdpt), and the heater temperature used
+% TODO: support "above the light-off temperature" for this work. ashkar2025pdpt reaches the diffusion-controlled region for Pd-Pt with pulsed heating near 3.2 V (heater about 1000 ohm, 10.2 mW). This work uses about 2.9 V DC. State the pixel temperature at 2.9 V DC, or show that the response is independent of the heater voltage.
 
 Each mole of oxidized ethylene releases $|\Delta H_c|$. On a pixel with the
 catalytic area $A_{\mathrm{pix}}$, the reaction power is
@@ -88,7 +96,7 @@ active pixel. Since $r$ is proportional to $C$, so is the temperature rise,
 where $\alpha$ is the temperature rise per unit concentration. The linear
 relation makes the gas response proportional to the concentration.
 % TODO: units: C in ppm must be converted to mol/m^3 (about 40.6e-6 mol/m^3 per ppm at 300 K) and k_m ~ D/delta depends on the pixel geometry. The examiner's rough diffusion-limited estimate is about 25 mK/ppm, far above 1 mK/ppm; compare with alpha derived from the measured S.
-% TODO: the author's estimate alpha ~ 1 mK/ppm (A_pix = 4.5e-8 m^2, G_th = 40 uW/K, 400 K) uses a reaction-limited Arrhenius rate. Redo it with the diffusion-limited rate (eq:rate_diffusion) before quoting a value, and cite G_th.
+% TODO: the author's estimate alpha ~ 1 mK/ppm (A_pix = 4.5e-8 m^2, G_th = 40 uW/K, 400 K; note that a 300 x 300 um pixel has 9e-8 m^2) uses a reaction-limited Arrhenius rate. Redo it with the diffusion-limited rate (eq:rate_diffusion) before quoting a value, and cite G_th.
 
 The surface reaction and the thermal response of the membrane are fast. The
 thermal time constant is a few milliseconds, as discussed in
@@ -225,6 +233,30 @@ This is the opposite limit to the voltage readout analyzed
 in~\cite{zviagintsev2017air}, in which the transistor is biased by a current
 source with an output resistance much larger than $r_o$, so that the signal
 scales with $r_o$ instead of $R_s$.
+
+The linear relation $i_d = g_m v_g$ holds only if the gate swing does not
+change $g_m$ appreciably within one cycle. The transconductance still
+follows the slow changes of temperature. The Taylor expansion of the drain
+current around the bias point gives the condition. In subthreshold, the
+derivative of the transconductance is
+\begin{equation}
+  g_m' = \frac{\partial^2 I_D}{\partial V_{\mathrm{GS}}^2}
+       = \frac{I_D}{(nV_T)^2}.
+  \label{eq:gm_derivative}
+\end{equation}
+The ratio of the second-order term to the first-order term is
+\begin{equation}
+  \frac{\tfrac{1}{2} g_m' v_g^2}{g_m v_g} = \frac{v_g}{2nV_T},
+  \label{eq:small_signal_ratio}
+\end{equation}
+so the small-signal model is valid when
+\begin{equation}
+  v_g \ll nV_T,
+  \label{eq:small_signal_condition}
+\end{equation}
+where $v_g$ is the peak amplitude of the gate signal. The same non-linearity
+produces a second harmonic at $2f_{\mathrm{ref}}$, which the demodulator
+rejects.
 
 Since $V_T = k_BT/q$, the transconductance in~\eqref{eq:small_signal_params}
 depends on temperature through both $I_D$ and $V_T$. With $n$ and $R_s$
@@ -479,8 +511,14 @@ $G R_s v_g \Delta g_{m,\mathrm{mismatch}}/\sqrt{2}$, which is removed by referri
 the response to the baseline measured before the gas is introduced. The
 remaining output is proportional to $\Delta g_m(C)$ and therefore to $C$.
 A change of the mismatch during a measurement, for example by a drift of the
-operating point, cannot be distinguished from a gas response. This sets the
+operating point, cannot be distinguished from a gas response. The same
+holds for every factor that multiplies $v_g$ in the output. These include
+the temperature dependence of the mismatch, the gate amplitude, the load
+resistors, the gain, and the thermal sensitivity of $g_m$. The ageing of the
+catalyst also enters this way, because it lowers the heat released per unit
+concentration. This sets the
 drift limit discussed in Section~\ref{sec:lod}.
+% TODO (author): an example from the proposal presentation (estimate, about 3%/K): a 0.1 K ambient change shifts a mismatch baseline of 3500 uV by about 10 uV, equivalent to about 1.5 ppm. Add it here only with a measured temperature coefficient and baseline.
 
 \section{Noise and Choice of the Modulation Frequency}
 \label{sec:noise_theory}
@@ -546,7 +584,8 @@ $\sigma$ of the response without gas, the common convention is
   \mathrm{LOD} = \frac{3\sigma}{S}.
   \label{eq:lod}
 \end{equation}
-% TODO: cite the IUPAC convention for LOD = 3 sigma / S
+This convention follows the recommendations of
+IUPAC~\cite{long1983limit,currie1995nomenclature}.
 The statistical basis was given by Currie~\cite{currie1968limits}, who
 separates two levels. The critical level $L_C = 1.645\sigma$ is the decision
 threshold, which a blank exceeds with a probability of 5\%. The detection
@@ -554,10 +593,43 @@ limit $L_D = 3.29\sigma$ is the true signal that exceeds $L_C$ with a
 probability of 95\%. If the threshold is instead placed at $3\sigma$, as
 in~\eqref{eq:lod}, a blank exceeds it with a probability of about 0.13\%
 for Gaussian noise. A true concentration equal to the LOD, however, is then
-missed in half of the measurements. The limit of quantification is
-$L_Q = 10\sigma$~\cite{currie1968limits}. Between the detection and
-quantification limits, a gas can be detected but its concentration cannot be
-measured with useful precision.
+missed in half of the measurements. The limit of quantification is the
+smallest concentration that can be measured with a relative standard
+deviation of 10\%. It corresponds to $L_Q = 10\sigma$~\cite{currie1968limits},
+\begin{equation}
+  \mathrm{LOQ} = \frac{10\sigma}{S}.
+  \label{eq:loq}
+\end{equation}
+Between the detection and quantification limits, a gas can be detected but
+its concentration cannot be measured with useful precision.
+
+The sensitivity is the slope of a straight line fitted to $N$ calibration
+points $(C_i, \Delta R_i)$. Each response $\Delta R_i$ is a random variable.
+Its standard deviation $\sigma_i$ is the noise of that step, estimated within
+its own measurement. For equal $\sigma_i = \sigma$, the least-squares slope
+and intercept have the standard deviations
+\begin{equation}
+  \sigma_S = \frac{\sigma}{\sqrt{\sum_i \left(C_i - \bar{C}\right)^2}},
+  \qquad
+  \sigma_b = \sigma \sqrt{\frac{1}{N} +
+    \frac{\bar{C}^2}{\sum_i \left(C_i - \bar{C}\right)^2}},
+  \label{eq:sigma_S}
+\end{equation}
+where $\bar{C}$ is the mean concentration of the calibration points. For
+unequal $\sigma_i$, each point is weighted by $1/\sigma_i^2$. The scatter of
+the points about the fitted line $\Delta\hat{R}_i$ is described by the
+residual standard deviation
+\begin{equation}
+  s_{y/x} = \sqrt{\frac{\sum_i \left(\Delta R_i - \Delta\hat{R}_i\right)^2}{N-2}}.
+  \label{eq:syx}
+\end{equation}
+If the line describes the response and $\sigma$ is estimated correctly,
+$s_{y/x}$ is close to $\sigma$. A larger $s_{y/x}$ reveals scatter that the
+noise within a step does not capture, such as drift between steps or a
+non-linear response. The detection and quantification limits of the
+calibration then follow with $s_{y/x}$ in place of $\sigma$, and the
+uncertainty of $S$ adds to their
+uncertainty~\cite{long1983limit,currie1995nomenclature}.
 
 In this readout, a response is the difference between the mean output in a
 window after a concentration step and the mean in a window before it. The

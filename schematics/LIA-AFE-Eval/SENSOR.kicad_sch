@@ -729,7 +729,7 @@
 					(justify right bottom)
 				)
 			)
-			(property "Footprint" "Package_DIP:DIP-40_W15.24mm"
+			(property "Footprint" "Socket:3M_Textool_240-1288-00-0602J_2x20_P2.54mm"
 				(at 0 -33.94 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -740,7 +740,7 @@
 					)
 				)
 			)
-			(property "Datasheet" ""
+			(property "Datasheet" "https://multimedia.3m.com/mws/media/99720O/3mtm-textooltm-universal-zip-dip-socket-ts0392.pdf"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -751,7 +751,40 @@
 					)
 				)
 			)
-			(property "Description" ""
+			(property "Description" "GMOS sensor, 40-pin ZIF DIP socket (0.6 in rows), 3M Textool 240-1288-00-0602J"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Manufacturer" "3M"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "MPN" "240-1288-00-0602J"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "DigiKey" "3M4006-ND"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -14161,7 +14194,7 @@
 				(justify right bottom)
 			)
 		)
-		(property "Footprint" "Package_DIP:DIP-40_W15.24mm"
+		(property "Footprint" "Socket:3M_Textool_240-1288-00-0602J_2x20_P2.54mm"
 			(at 307.34 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -14172,7 +14205,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://multimedia.3m.com/mws/media/99720O/3mtm-textooltm-universal-zip-dip-socket-ts0392.pdf"
 			(at 307.34 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -14183,7 +14216,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "GMOS sensor, 40-pin ZIF DIP socket (0.6 in rows), 3M Textool 240-1288-00-0602J"
 			(at 307.34 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -14194,7 +14227,7 @@
 				)
 			)
 		)
-		(property "MPN" "DIP-40 socket 15.24 mm"
+		(property "MPN" "240-1288-00-0602J"
 			(at 307.34 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -14205,7 +14238,18 @@
 				)
 			)
 		)
-		(property "LCSC" "C2332"
+		(property "Manufacturer" "3M"
+			(at 307.34 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "3M4006-ND"
 			(at 307.34 71.12 0)
 			(hide yes)
 			(show_name no)
