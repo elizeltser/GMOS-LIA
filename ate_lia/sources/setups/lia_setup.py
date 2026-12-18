@@ -150,26 +150,81 @@ def sigma_phase_zero(
     raise PhaseZeroError(max_iterations, last_sigma_deg)
 
 
-def _watch_for_marks_or_esc(
-    mark_queue: "queue.Queue[None]", stop_event: threading.Event
-) -> None:
-    """Start a daemon thread reading raw keypresses from stdin: Enter pushes
-    onto ``mark_queue`` (one entry per press), Esc sets ``stop_event``.
+def _stdin_is_terminal(stream) -> bool:
+    """True if ``stream`` is an open terminal (False for pipes, files, None)."""
+    try:
+        return bool(stream.isatty())
+    except (AttributeError, ValueError, OSError):
+        return False
 
-    Puts the terminal in cbreak mode so each key is seen the instant it's
-    pressed, instead of only after a newline (needed to tell Enter and Esc
-    apart without the operator having to type a full line). Restores the
-    original terminal settings once ``stop_event`` fires. Runs alongside a
-    sampling loop, checking the queue/event each cycle.
+
+def _watch_for_marks_or_esc(
+    mark_queue: "queue.Queue[None]", stop_event: threading.Event, stream=None
+) -> str:
+    """Start a daemon thread that turns operator input into marks and a stop.
+
+    ``stream`` defaults to ``sys.stdin``. Returns the mode used, ``"tty"`` or
+    ``"lines"``, and logs it.
+
+    **TTY mode** (``stream`` is a terminal): reads raw keypresses. Enter pushes
+    onto ``mark_queue`` (one entry per press), Esc sets ``stop_event``. Puts the
+    terminal in cbreak mode so each key is seen the instant it's pressed,
+    instead of only after a newline (needed to tell Enter and Esc apart without
+    the operator having to type a full line). Restores the original terminal
+    settings once ``stop_event`` fires.
+
+    **Line mode** (``stream`` is not a terminal, e.g. a pipe from the GUI):
+    reads whole lines. An empty line or ``mark`` pushes a mark; ``stop`` or a
+    line containing Esc (``\\x1b``) sets ``stop_event``; end of input (EOF) also
+    sets ``stop_event``. Leading/trailing whitespace and letter case are
+    ignored; any other line is logged and ignored.
+
+    Either way the thread runs alongside a sampling loop, which checks the
+    queue/event each cycle.
     """
-    fd = sys.stdin.fileno()
+    if stream is None:
+        stream = sys.stdin
+
+    if not _stdin_is_terminal(stream):
+        logger.info(
+            "Mark input: line mode (stdin is not a terminal): send an empty "
+            "line or 'mark' to mark, 'stop' (or Esc, or EOF) to stop"
+        )
+
+        def _line_watcher():
+            while not stop_event.is_set():
+                try:
+                    line = stream.readline()
+                except Exception as exc:  # no stdin at all, or a closed one
+                    logger.warning(f"Mark input unreadable ({exc!r}); stopping")
+                    stop_event.set()
+                    break
+                if line == "":  # EOF
+                    stop_event.set()
+                    break
+                if "\x1b" in line:
+                    stop_event.set()
+                    break
+                command = line.strip().lower()
+                if command in ("", "mark"):
+                    mark_queue.put(None)
+                elif command == "stop":
+                    stop_event.set()
+                else:
+                    logger.warning(f"Ignoring unknown mark-input line: {line!r}")
+
+        threading.Thread(target=_line_watcher, daemon=True).start()
+        return "lines"
+
+    logger.info("Mark input: terminal mode: press Enter to mark, Esc to stop")
+    fd = stream.fileno()
     old_settings = termios.tcgetattr(fd)
 
     def _watcher():
         try:
             tty.setcbreak(fd)
             while not stop_event.is_set():
-                ch = sys.stdin.read(1)
+                ch = stream.read(1)
                 if ch in ("\r", "\n"):
                     mark_queue.put(None)
                 elif ch == "\x1b":
@@ -178,6 +233,7 @@ def _watch_for_marks_or_esc(
             termios.tcsetattr(fd, termios.TCSADRAIN, old_settings)
 
     threading.Thread(target=_watcher, daemon=True).start()
+    return "tty"
 
 
 class LIAMeasurementSetup(SetupBase):
@@ -649,6 +705,8 @@ class LIAMeasurementSetup(SetupBase):
         pausing or
         ending the capture, and pressing Esc stops recording. Sampling
         starts immediately and never pauses while waiting for a keypress.
+        When stdin is not a terminal (e.g. a pipe from the GUI), marks and the
+        stop come as lines instead (see ``_watch_for_marks_or_esc``).
         Returns ``(t, x, y, r, marks)`` where ``marks`` is a list of
         ``(index, label)`` pairs in the order they were pressed.
         """
@@ -659,12 +717,18 @@ class LIAMeasurementSetup(SetupBase):
         marks: list[tuple[int, str]] = []
         mark_queue: "queue.Queue[None]" = queue.Queue()
         stop_event = threading.Event()
-        _watch_for_marks_or_esc(mark_queue, stop_event)
+        mode = _watch_for_marks_or_esc(mark_queue, stop_event)
 
-        print(
-            f"Recording... press Enter to mark ({mark_label_prefix}_N), "
-            "Esc to stop and start analysis."
-        )
+        if mode == "tty":
+            print(
+                f"Recording... press Enter to mark ({mark_label_prefix}_N), "
+                "Esc to stop and start analysis."
+            )
+        else:
+            print(
+                f"Recording... send an empty line or 'mark' to mark "
+                f"({mark_label_prefix}_N), 'stop' to stop and start analysis."
+            )
         with open(csv_path, "w", newline="") as f:
             writer = csv.writer(f)
             writer.writerows(self.snapshot.as_rows(width=6))
