@@ -57,14 +57,16 @@ voltage = 2.9
 current = 0.6
 
 [experiment]
-v_scu1 = 2.7                # V, SCU1 drain bias
-v_scu2 = 2.7                # V, SCU2 drain bias
-scu_compliance = 1e-4       # A, SCU current compliance
-gate_voltage = 0.975        # V, LIA DC offset (SOFF) -> GMOS gate voltage
+v_scu1 = 3.1                # V, SCU1 drain bias
+v_scu2 = 3.1                # V, SCU2 drain bias
+scu_compliance = 1.5e-5     # A, SCU current compliance (15 uA)
+gate_voltage = 0.995        # V, LIA DC offset (SOFF) -> GMOS gate voltage
 lia_amplitude = 0.0         # V, LIA sine amplitude (SLVL); 0 for a passive
                              # noise capture (see note above)
-startup_settle = 10.0       # s, let the bias settle before the scope digitize
-amplifier_gain = 200.0      # V/V, external SR560 gain; documented only (see note above)
+startup_settle = 60.0       # s, let the bias settle before the scope digitize
+compliance_abort_fraction = 0.9  # abort (and write compliance_abort.txt) if either
+                             # SCU's |I| >= this fraction of scu_compliance after settle
+amplifier_gain = 100.0      # V/V, external SR560 gain; documented only (see note above)
                              # (gain=20 run was clean but pk-pk only used 0.04% of the
                              # scope range -- 27 quantization levels across 1.2M points;
                              # stepping to 200 for much better resolution while staying
@@ -73,7 +75,7 @@ amplifier_gain = 200.0      # V/V, external SR560 gain; documented only (see not
 show_trendline = false      # overlay a red-dashed de-spiked "device noise" trendline
 trendline_window_hz = 10.0  # Hz, rolling median filter window (see note above)
 
-channel = 4             # differential-amplifier readout channel
+channel = 3             # differential-amplifier readout channel
 coupling = "DC"             # "DC" or "AC" — AC coupling's own low-frequency
                              # rolloff may itself attenuate near f_min; verify
                              # against the scope's datasheet before trusting
@@ -87,11 +89,11 @@ impedance = "ONEMeg"        # "ONEMeg" or "FIFTy"
 acquisition_mode = "HRESolution"
 
 f_min = 1.0                 # Hz
-f_max = 2000.0               # Hz
+f_max = 10000.0               # Hz
 duration_s = 120.0           # s, single time-domain record length
-sample_rate_hz = 5000.0     # Hz, must be >= 2 * f_max (same ~1.25x margin as before)
+sample_rate_hz = 50000.0     # Hz, must be >= 2 * f_max (same ~1.25x margin as before)
 # nperseg = 2000             # Welch segment length; omit for auto (~2x the
                              # resolution needed to resolve f_min)
 window = "hann"
 
-session_folder = "noise_spectrum_run_1-2k"   # omit for a date-stamped name
+session_folder = "noise_spectrum_run_1-10k_G100_D3V1_H2V9"   # omit for a date-stamped name

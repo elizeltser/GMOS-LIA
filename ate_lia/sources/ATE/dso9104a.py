@@ -40,19 +40,42 @@ class DSO9104A(ATEBase):
     def set_channel_offset(self, channel: int, offset_v: float) -> None:
         self.write(f":CHANnel{channel}:OFFSet {offset_v}")
 
-    def set_channel_coupling(self, channel: int, coupling: str = "DC") -> None:
-        """``coupling``: ``"DC"`` or ``"AC"``."""
-        coupling = coupling.upper()
-        if coupling not in ("DC", "AC"):
-            raise ValueError(f"coupling must be 'DC' or 'AC', got {coupling!r}")
-        self.write(f":CHANnel{channel}:COUPling {coupling}")
+    # Infiniium 9000 has no :CHANnel:COUPling / :CHANnel:IMPedance headers
+    # (both are rejected with -113 "Undefined header"); coupling and input
+    # impedance are one setting, :CHANnel<N>:INPut {DC | DC50 | AC}.
+    _INPUT_MODES = {
+        ("DC", "ONEMEG"): "DC",
+        ("DC", "FIFTY"): "DC50",
+        ("AC", "ONEMEG"): "AC",
+    }
 
-    def set_channel_impedance(self, channel: int, impedance: str = "ONEMeg") -> None:
-        """``impedance``: ``"ONEMeg"`` or ``"FIFTy"``."""
-        self.write(f":CHANnel{channel}:IMPedance {impedance}")
+    def set_channel_input(
+        self, channel: int, coupling: str = "DC", impedance: str = "ONEMeg"
+    ) -> None:
+        """Set coupling (``"DC"``/``"AC"``) and input impedance
+        (``"ONEMeg"``/``"FIFTy"``) together via ``:CHANnel<N>:INPut``. AC
+        coupling is only available at 1 MOhm on this scope."""
+        key = (coupling.upper(), impedance.upper())
+        if key not in self._INPUT_MODES:
+            raise ValueError(
+                f"unsupported coupling/impedance {coupling!r}/{impedance!r}; "
+                f"valid: DC/ONEMeg, DC/FIFTy, AC/ONEMeg"
+            )
+        self.write(f":CHANnel{channel}:INPut {self._INPUT_MODES[key]}")
 
-    def get_channel_coupling(self, channel: int) -> str:
-        return self.query(f":CHANnel{channel}:COUPling?").strip()
+    def get_channel_input(self, channel: int) -> str:
+        """``"DC"`` (1 MOhm), ``"DC50"`` (50 Ohm) or ``"AC"`` (1 MOhm)."""
+        return self.query(f":CHANnel{channel}:INPut?").strip()
+
+    def read_errors(self) -> list[str]:
+        """Drain the scope's SCPI error queue; returns the non-zero entries."""
+        errors = []
+        for _ in range(64):
+            err = self.query(":SYSTem:ERRor? STRing").strip()
+            if err.startswith("0"):
+                break
+            errors.append(err)
+        return errors
 
     def get_channel_scale(self, channel: int) -> float:
         return float(self.query(f":CHANnel{channel}:SCALe?"))

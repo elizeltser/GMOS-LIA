@@ -526,6 +526,11 @@ class NoiseSpectrumConfig:
     gate_voltage: float = 0.975
     lia_amplitude: float = 0.0
     startup_settle: float = 10.0
+    # After ``startup_settle``, each SCU's drain current is spot-measured; if
+    # |I| >= compliance_abort_fraction * scu_compliance on either SCU, the
+    # capture is aborted (bias de-energized) and the readings are written to
+    # ``compliance_abort.txt`` in the session folder for debugging.
+    compliance_abort_fraction: float = 0.9
 
     channel: int = 4
     coupling: str = "DC"

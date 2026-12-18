@@ -62,11 +62,68 @@ class NoiseSpectrumSetup(SetupBase):
 
         n_points = int(round(cfg.duration_s * cfg.sample_rate_hz))
 
+        # Keep a per-run log next to the data so a failed run leaves a trace.
+        log_handler = logging.FileHandler(os.path.join(out_dir, "run.log"))
+        log_handler.setFormatter(logging.Formatter(
+            "%(asctime)s [%(levelname)s] %(name)s: %(message)s"
+        ))
+        logging.getLogger().addHandler(log_handler)
         try:
-            self._run_capture(cfg, out_dir, n_points)
+            try:
+                self._run_capture(cfg, out_dir, n_points)
+            except Exception:
+                logger.exception("NoiseSpectrumSetup failed")
+                raise
+            finally:
+                LIAMeasurementSetup._shutdown_all_devices(self.rm)
+            logger.info("NoiseSpectrumSetup complete.")
         finally:
-            LIAMeasurementSetup._shutdown_all_devices(self.rm)
-        logger.info("NoiseSpectrumSetup complete.")
+            logging.getLogger().removeHandler(log_handler)
+            log_handler.close()
+
+    @staticmethod
+    def _check_compliance(
+        cfg: NoiseSpectrumConfig, out_dir: str, readings: dict
+    ) -> None:
+        """Abort if any SCU's measured current is within
+        ``cfg.compliance_abort_fraction`` of its compliance limit; the
+        readings are written to ``compliance_abort.txt`` for debugging."""
+        too_close = {
+            label: r for label, r in readings.items()
+            if abs(r["measured_current_A"])
+            >= cfg.compliance_abort_fraction * abs(r["current_compliance_A"])
+        }
+        for label, r in readings.items():
+            ratio = abs(r["measured_current_A"]) / abs(r["current_compliance_A"])
+            logger.info(
+                f"{label}: V={r['voltage_V']} V, I={r['measured_current_A']:.4e} A, "
+                f"compliance={r['current_compliance_A']:.4e} A ({ratio:.1%} of limit)"
+            )
+        if not too_close:
+            return
+        path = os.path.join(out_dir, "compliance_abort.txt")
+        with open(path, "w") as f:
+            f.write(
+                "Noise spectrum capture ABORTED at "
+                f"{datetime.now():%Y-%m-%d %H:%M:%S}\n"
+                f"Reason: SCU current >= {cfg.compliance_abort_fraction:.0%} of "
+                f"compliance after {cfg.startup_settle:g}s settle.\n\n"
+                f"Bias: gate={cfg.gate_voltage} V, SCU1={cfg.v_scu1} V, "
+                f"SCU2={cfg.v_scu2} V, compliance={cfg.scu_compliance} A\n\n"
+            )
+            for label, r in readings.items():
+                ratio = abs(r["measured_current_A"]) / abs(r["current_compliance_A"])
+                flag = "  <-- TOO CLOSE" if label in too_close else ""
+                f.write(
+                    f"{label}: voltage_V={r['voltage_V']}, "
+                    f"measured_current_A={r['measured_current_A']:.6e}, "
+                    f"current_compliance_A={r['current_compliance_A']:.6e}, "
+                    f"ratio={ratio:.1%}{flag}\n"
+                )
+        raise RuntimeError(
+            f"SCU current too close to compliance ({', '.join(too_close)}); "
+            f"capture aborted, details in {path}"
+        )
 
     def _run_capture(
         self, cfg: NoiseSpectrumConfig, out_dir: str, n_points: int
@@ -99,13 +156,18 @@ class NoiseSpectrumSetup(SetupBase):
                 "gate_voltage_V": cfg.gate_voltage,
                 "amplitude_V": cfg.lia_amplitude,
             })
-            self.snapshot_scu(scu1, channel=1, label="SCU1")
-            self.snapshot_scu(scu2, channel=1, label="SCU2")
+            readings = {
+                "SCU1": self.snapshot_scu(scu1, channel=1, label="SCU1"),
+                "SCU2": self.snapshot_scu(scu2, channel=1, label="SCU2"),
+            }
+            self._check_compliance(cfg, out_dir, readings)
 
             with ATE.Scope(rm=self.rm) as scope:
+                stale = scope.read_errors()  # clear errors left by earlier sessions
+                if stale:
+                    logger.info(f"Cleared {len(stale)} stale scope error(s)")
                 scope.set_channel_display(cfg.channel, True)
-                scope.set_channel_coupling(cfg.channel, cfg.coupling)
-                scope.set_channel_impedance(cfg.channel, cfg.impedance)
+                scope.set_channel_input(cfg.channel, cfg.coupling, cfg.impedance)
                 scope.set_channel_range(cfg.channel, cfg.volts_full_scale)
                 scope.set_channel_offset(cfg.channel, cfg.channel_offset)
 
@@ -116,10 +178,19 @@ class NoiseSpectrumSetup(SetupBase):
                 scope.set_timebase_position(cfg.duration_s / 2)
                 scope.set_trigger_auto_sweep()
 
+                # Fail loudly if the scope rejected any setup command, rather
+                # than capturing with settings that silently didn't apply.
+                errors = scope.read_errors()
+                if errors:
+                    raise RuntimeError(f"Scope rejected setup commands: {errors}")
+                scope_input = scope.get_channel_input(cfg.channel)
+                logger.info(f"Scope CH{cfg.channel} input: {scope_input}")
+
                 self.snapshot.add("Scope", {
                     "channel": cfg.channel,
                     "coupling": cfg.coupling,
                     "impedance": cfg.impedance,
+                    "input_readback": scope_input,
                     "volts_full_scale": cfg.volts_full_scale,
                     "channel_offset_V": cfg.channel_offset,
                     "acquisition_mode": cfg.acquisition_mode,
@@ -137,8 +208,32 @@ class NoiseSpectrumSetup(SetupBase):
                 scope.digitize(cfg.channel, timeout_ms=timeout_ms)
                 t, v = scope.get_waveform(cfg.channel)
 
+            # Post-capture drain currents (drift check), recorded in the preamble.
+            self.snapshot.add("SCU_after_capture", {
+                "SCU1_measured_current_A": scu1.measure_current(1),
+                "SCU2_measured_current_A": scu2.measure_current(1),
+            })
+
         actual_fs = 1.0 / float(np.mean(np.diff(t)))
         logger.info(f"Captured {t.size} points, actual sample rate {actual_fs:.1f} Hz")
+        self.snapshot.add("Capture", {
+            "captured_points": t.size,
+            "captured_duration_s": float(t[-1] - t[0]) if t.size > 1 else 0.0,
+            "actual_sample_rate_Hz": actual_fs,
+        })
+        clipped = float(np.mean((v == v.min()) | (v == v.max())))
+        self.snapshot.add("Clipping", {"clipped_fraction": clipped})
+        if clipped > 1e-3:
+            logger.warning(
+                f"Capture looks CLIPPED: {clipped:.1%} of samples at the record "
+                f"min/max ({v.min():.4g} / {v.max():.4g} V). Adjust "
+                f"channel_offset/volts_full_scale; the spectrum is not valid."
+            )
+        if t.size < n_points:
+            logger.warning(
+                f"Short record: scope returned {t.size} of {n_points} requested "
+                f"points ({t.size / actual_fs:.2f}s of {cfg.duration_s}s)"
+            )
 
         ts_path = os.path.join(out_dir, "timeseries.csv")
         with open(ts_path, "w", newline="") as f:
