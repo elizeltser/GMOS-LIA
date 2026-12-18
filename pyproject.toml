@@ -27,6 +27,8 @@ dependencies = [
 [project.optional-dependencies]
 lint = ["ruff"]
 typecheck = ["pyright"]
+web = ["flask", "pathspec"]   # ate_lia/webviewer
+gui = ["tomlkit"]             # ate_lia/GUI (Tkinter itself comes from the system: python3.14-tk)
 
 [tool.setuptools]
 package-dir = {"" = "ate_lia/sources"}
@@ -35,7 +37,7 @@ package-dir = {"" = "ate_lia/sources"}
 where = ["ate_lia/sources"]
 
 [tool.pytest.ini_options]
-testpaths = ["ate_lia/tests"]
+testpaths = ["ate_lia/tests", "ate_lia/webviewer/tests", "ate_lia/GUI/tests"]
 
 [tool.ruff]
 line-length = 88

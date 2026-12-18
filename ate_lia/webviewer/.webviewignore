@@ -1,0 +1,20 @@
+# .webviewignore: what the web viewer hides. Same syntax as .gitignore.
+#
+# In this default file, paths start at the merged tree, whose two top-level
+# folders are the roots: Results/... and Plots/...
+# More .webviewignore files can be placed in the results root, the plots root,
+# or any sub-folder; their patterns are relative to their own folder, and they
+# are applied after this one (a later "!pattern" un-hides).
+#
+# Folders that hold no visible file are hidden by a built-in rule that cannot
+# be written here. Run the viewer with --no-ignore to see everything.
+
+# Old hand-made archives (the viewer builds its own zips)
+*.zip
+
+# Plots that are not in a folder (directly under the plots root)
+/Plots/*.png
+
+# Superseded runs
+**/LIAMeasurementSetup/op_point_matrix/
+**/OperatingPointSweep_too_high/

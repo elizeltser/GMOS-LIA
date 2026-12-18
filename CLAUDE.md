@@ -13,6 +13,8 @@ Each area has its own CLAUDE.md with its rules, commands and key files. Read the
 | Folder | Contents | Read first |
 |--------|----------|------------|
 | `ate_lia/` | Python instrument drivers, experiments, MCP server for the bench setup; instrument manuals in `ate_lia/manuals/` | [ate_lia/CLAUDE.md](ate_lia/CLAUDE.md) |
+| `ate_lia/webviewer/` | Read-only web server for browsing `Results/`/`Plots/` and downloading files or zips (branch `web-viewer`) | [ate_lia/webviewer/REQUIREMENTS.md](ate_lia/webviewer/REQUIREMENTS.md) |
+| `ate_lia/GUI/` | Desktop GUI that edits experiment TOMLs and runs the CLI (branch `experiment-gui`) | [ate_lia/GUI/REQUIREMENTS.md](ate_lia/GUI/REQUIREMENTS.md) |
 | `schematics/` | KiCad projects with shared rules, conventions and netlist tools (`tools/`, expected results per project in `tools/checks/<project>/`) | [schematics/CLAUDE.md](schematics/CLAUDE.md) |
 | `schematics/LIA-Readout/` | KiCad project of the LIA readout board; design docs in `docs/`, background docs in `schematics/documents/` | the doc map [docs/README.md](schematics/LIA-Readout/docs/README.md) |
 | `schematics/LIA-AFE-Eval/` | KiCad project of the analog-only test board, later merged into LIA-Readout | [README.md](schematics/LIA-AFE-Eval/README.md) |
