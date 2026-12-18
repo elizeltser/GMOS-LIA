@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ title }}</h1>
+<table class="list">
+  <thead><tr><th>Setup</th><th class="num">Sessions</th><th class="num">Size</th><th>Newest</th></tr></thead>
+  <tbody>
+  {% for s in setups %}
+    <tr>
+      <td><a href="{{ browse_url(s.dir.rel, sides) }}">{{ s.dir.name }}</a>
+        {% if s.dir.sides|length > 1 %}<span class="tag">+ plots</span>{% endif %}</td>
+      <td class="num">{{ s.sessions }}</td>
+      <td class="num stat" data-p="{{ s.dir.rel }}" data-root="{{ root_arg }}" data-field="size">{{ (s.stats.size if s.stats else None)|size }}</td>
+      <td class="stat" data-p="{{ s.dir.rel }}" data-root="{{ root_arg }}" data-field="newest">{{ (s.stats.newest if s.stats else None) | time }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="4" class="muted">Nothing to show.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if plots_only %}
+<h2>Plots only <span class="muted">(no Results folder)</span></h2>
+<table class="list">
+  <tbody>
+  {% for s in plots_only %}
+    <tr><td><a href="{{ browse_url(s.dir.rel, sides) }}">{{ s.dir.name }}</a></td>
+      <td class="num">{{ s.sessions }}</td>
+      <td class="num stat" data-p="{{ s.dir.rel }}" data-root="{{ root_arg }}" data-field="size">{{ (s.stats.size if s.stats else None)|size }}</td>
+      <td class="stat" data-p="{{ s.dir.rel }}" data-root="{{ root_arg }}" data-field="newest">{{ (s.stats.newest if s.stats else None) | time }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% if files %}
+<h2>Files at the top level</h2>
+<ul class="plain">
+{% for f in files %}<li><a href="/view/{{ f.vpath|urlpath }}">{{ f.vpath }}</a> <span class="muted">{{ f.size|size }}</span></li>{% endfor %}
+</ul>
+{% endif %}
+<p class="actions"><a class="button" href="{{ with_root('/zip/', sides) }}">Download everything as zip…</a></p>
+{% endblock %}

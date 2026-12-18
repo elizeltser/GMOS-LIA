@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ title }}</h1>
+<p>{{ count }} files, {{ size|size }} before compression, as <code>{{ name }}</code>.</p>
+{% if count %}
+<p class="actions"><a class="button primary" href="{{ go_url }}">Start download</a> <a href="{{ back_url }}">Back</a></p>
+{% else %}
+<p class="muted">Nothing to download.</p>
+{% endif %}
+{% endblock %}

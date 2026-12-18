@@ -1,0 +1,44 @@
+{% if images %}
+<div class="gallery">
+  {% for f in images %}
+  <figure>
+    <a href="/raw/{{ f.vpath|urlpath }}" class="thumb" data-caption="{{ f.vpath }}"><img src="/raw/{{ f.vpath|urlpath }}" loading="lazy" alt="{{ f.name }}"></a>
+    <figcaption>{% if multi_root %}<span class="tag {{ f.root|lower }}">{{ f.root }}</span> {% endif %}{{ f.name }}</figcaption>
+  </figure>
+  {% endfor %}
+</div>
+{% endif %}
+{% if groups %}
+<table class="list files">
+  <thead><tr><th></th><th>File</th>{% if multi_root %}<th>From</th>{% endif %}<th>Type</th><th class="num">Size</th><th>Modified</th><th></th></tr></thead>
+  {% for g in groups %}
+  <tbody class="group">
+    {% if g.files|length > 1 %}
+    <tr class="grouphead"><td></td><td colspan="{{ 6 if multi_root else 5 }}">{{ g.stem }} <span class="muted">({{ g.files|length }} files)</span></td></tr>
+    {% endif %}
+    {% for f in g.files %}
+    <tr{% if g.files|length > 1 %} class="member"{% endif %}>
+      <td><input type="checkbox" name="path" value="{{ f.vpath }}" data-kind="{{ f.kind }}" data-size="{{ f.size }}"></td>
+      <td><a href="/view/{{ f.vpath|urlpath }}">{{ f.name }}</a></td>
+      {% if multi_root %}<td><span class="tag {{ f.root|lower }}">{{ f.root }}</span></td>{% endif %}
+      <td>{{ f.kind }}</td>
+      <td class="num">{{ f.size|size }}</td>
+      <td>{{ f.mtime|time }}</td>
+      <td><a href="/raw/{{ f.vpath|urlpath }}?download=1" title="Download">⬇</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+  {% endfor %}
+</table>
+{% endif %}
+{% for d, st in subdirs %}
+<details class="subdir" data-src="{{ with_root('/fragment/' ~ (d.rel|urlpath), sides) }}">
+  <summary><span class="dirname">{{ d.name }}/</span>
+    <span class="muted"><span class="stat" data-p="{{ d.rel }}" data-root="{{ root_arg }}" data-field="files">{{ st.files if st else "…" }}</span> files,
+    <span class="stat" data-p="{{ d.rel }}" data-root="{{ root_arg }}" data-field="size">{{ (st.size if st else None)|size }}</span></span>
+    <a href="{{ browse_url(d.rel, sides) }}">open</a>
+    <a href="{{ with_root('/zip/' ~ (d.rel|urlpath), sides) }}">zip…</a></summary>
+  <div class="fragment"><p class="muted">Loading…</p></div>
+</details>
+{% endfor %}
+{% if not groups and not subdirs %}<p class="muted">Empty.</p>{% endif %}

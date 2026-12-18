@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ listing.rel }}</h1>
+<p class="actions">
+  <input type="search" id="filter" placeholder="Filter sessions by name" autofocus>
+  <a class="button" href="{{ with_root('/zip/' ~ (listing.rel|urlpath), sides) }}">Download setup as zip…</a>
+</p>
+{% macro session_rows(rows) %}
+  {% for r in rows %}
+    <tr class="session" data-name="{{ r.dir.name|lower }}">
+      <td><a href="{{ browse_url(r.dir.rel, sides) }}">{{ r.dir.name }}</a>
+        {% if r.dir.sides|length > 1 %}<span class="tag">+ plots</span>{% endif %}</td>
+      <td class="num stat" data-p="{{ r.dir.rel }}" data-root="{{ root_arg }}" data-field="files">{{ r.stats.files if r.stats else "…" }}</td>
+      <td class="num stat" data-p="{{ r.dir.rel }}" data-root="{{ root_arg }}" data-field="size">{{ (r.stats.size if r.stats else None)|size }}</td>
+      <td>{{ r.dir.mtime|time }}</td>
+    </tr>
+  {% endfor %}
+{% endmacro %}
+<table class="list" id="sessions">
+  <thead><tr><th>Session</th><th class="num">Files</th><th class="num">Size</th><th>Modified</th></tr></thead>
+  <tbody>
+  {% if loose %}
+    <tr class="session" data-name="(loose files)">
+      <td><a href="{{ with_root('/loose/' ~ (listing.rel|urlpath), sides) }}"><em>(loose files)</em></a></td>
+      <td class="num">{{ loose.count }}</td><td class="num">{{ loose.size|size }}</td><td>{{ loose.mtime|time }}</td>
+    </tr>
+  {% endif %}
+  {{ session_rows(sessions) }}
+  {% if not sessions and not loose %}<tr><td colspan="4" class="muted">No sessions.</td></tr>{% endif %}
+  </tbody>
+</table>
+{% if plots_only %}
+<h2>Plots only <span class="muted">(no Results folder)</span></h2>
+<table class="list"><tbody>{{ session_rows(plots_only) }}</tbody></table>
+{% endif %}
+{% endblock %}
