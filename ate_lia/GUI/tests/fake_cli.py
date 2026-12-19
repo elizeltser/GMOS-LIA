@@ -49,6 +49,24 @@ def _interactive(mark_prefix: str) -> int:
         termios.tcsetattr(fd, termios.TCSADRAIN, old)
 
 
+def _line_mode(mark_prefix: str) -> int:
+    """Like the cli-support line mode: empty line or ``mark`` = mark, ``stop``
+    or a line containing Esc = stop, EOF = stop."""
+    marks = 0
+    log.info("Recording (line mode): empty line or 'mark' = mark, 'stop' = stop")
+    for line in sys.stdin:
+        text = line.strip()
+        if "\x1b" in line or text == "stop":
+            break
+        if text in ("", "mark"):
+            marks += 1
+            log.info(f"Marked {mark_prefix}_{marks}")
+        else:
+            log.warning(f"ignored input {text!r}")
+    log.info(f"Esc: stopping recording after {marks} mark(s)")
+    return 0
+
+
 def main() -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--experiment", "-e")
@@ -61,6 +79,7 @@ def main() -> int:
     p.add_argument("--ignore-sigterm", action="store_true")
     p.add_argument("--spawn-child", metavar="PIDFILE")
     p.add_argument("--interactive", action="store_true")
+    p.add_argument("--line-mode", action="store_true")
     args = p.parse_args()
 
     if args.ignore_sigint:
@@ -85,6 +104,8 @@ def main() -> int:
 
     if args.interactive:
         return _interactive("mark")
+    if args.line_mode:
+        return _line_mode("mark")
 
     try:
         for i in range(args.lines):

@@ -15,6 +15,7 @@ from pathlib import Path
 import pytest
 
 from ate_lia.GUI.runner import (
+    KeyMode,
     LockError,
     OutputLine,
     ProcessExit,
@@ -279,3 +280,54 @@ def test_run_record_layout(tmp_path):
     assert (r1.dir / "config.toml").read_text() == cfg.read_text()
     assert "PYVISA_LIBRARY=@py a 'b c'" in (r1.dir / "command.txt").read_text()
     assert not (r2.dir / "config.toml").exists()
+
+
+def test_line_mode_marks_and_stop(tmp_path):
+    runner = Runner(_cmd("--line-mode"), cwd=tmp_path, key_mode=KeyMode.LINES)
+    assert not runner.pty_mode
+    runner.start()
+    _wait_for(runner, "Recording (line mode)")
+    runner.mark()
+    runner.mark()
+    runner.stop_recording()
+    lines, exit_ = _drain(runner)
+    assert [ln.split("Marked ")[1] for ln in lines if "Marked" in ln] == [
+        "mark_1",
+        "mark_2",
+    ]
+    assert not any("ignored input" in ln for ln in lines)
+    assert any("after 2 mark(s)" in ln for ln in lines)
+    assert exit_.state is RunState.FINISHED
+    with pytest.raises(RuntimeError):
+        runner.mark()
+
+
+def test_key_writes_are_separate(tmp_path, monkeypatch):
+    """Mark and stop are never merged into one write."""
+    import ate_lia.GUI.runner as runner_mod
+
+    writes = []
+    real_write = os.write
+
+    def spy(fd, data):
+        writes.append(bytes(data))
+        return real_write(fd, data)
+
+    monkeypatch.setattr(runner_mod.os, "write", spy)
+    runner = Runner(_cmd("--interactive"), cwd=tmp_path, pty_mode=True)
+    assert runner.key_mode is KeyMode.PTY
+    runner.start()
+    _wait_for(runner, "Recording: Enter = mark")
+    runner.mark()
+    runner.stop_recording()
+    _drain(runner)
+    assert writes == [b"\n", b"\x1b"]
+
+
+def test_no_keys_for_plain_runs(tmp_path):
+    runner = Runner(_cmd("--lines", "0"), cwd=tmp_path)
+    assert runner.key_mode is KeyMode.NONE
+    runner.start()
+    _drain(runner)
+    with pytest.raises(RuntimeError, match="no keys"):
+        runner.mark()

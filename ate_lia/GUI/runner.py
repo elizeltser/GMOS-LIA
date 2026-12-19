@@ -44,8 +44,30 @@ from .paths import GUI_RUNS_DIRNAME, LOCK_FILENAME, RESULTS_DIRNAME
 DEFAULT_INTERRUPT_TIMEOUT_S = 30.0
 DEFAULT_TERMINATE_TIMEOUT_S = 10.0
 
-MARK = b"\n"
-STOP_RECORDING = b"\x1b"
+
+class KeyMode(enum.Enum):
+    """How marks and stops reach an interactive experiment.
+
+    ``PTY``: the process runs on a pseudo-terminal; mark = Enter, stop = Esc
+    (works with the CLI on master today, which reads keys in cbreak mode).
+    ``LINES``: stdin is a pipe; mark = ``mark\\n``, stop = ``stop\\n`` (the
+    line mode of ``lia_gas_response_interactive`` on branch ``cli-support``).
+    ``NONE``: stdin is ``/dev/null``; no keys can be sent.
+    """
+
+    NONE = "none"
+    PTY = "pty"
+    LINES = "lines"
+
+
+# Bytes written per action. Mark and stop are always separate writes: a stop
+# that arrives in the same sample cycle as a mark makes the CLI drop that mark.
+KEY_BYTES: dict[KeyMode, dict[str, bytes]] = {
+    KeyMode.PTY: {"mark": b"\n", "stop": b"\x1b"},
+    KeyMode.LINES: {"mark": b"mark\n", "stop": b"stop\n"},
+}
+MARK = KEY_BYTES[KeyMode.PTY]["mark"]
+STOP_RECORDING = KEY_BYTES[KeyMode.PTY]["stop"]
 
 LOG_LINE_RE = re.compile(r"^\d\d:\d\d:\d\d \[(DEBUG|INFO|WARNING|ERROR|CRITICAL)\] ")
 LEVELS: tuple[str, ...] = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
@@ -274,6 +296,7 @@ class Runner:
         cwd: Path,
         experiment: str = "",
         pty_mode: bool = False,
+        key_mode: KeyMode | None = None,
         env: dict[str, str] | None = None,
         record: RunRecord | None = None,
         lock: RunLock | None = None,
@@ -282,7 +305,10 @@ class Runner:
         self.command = list(command)
         self.cwd = Path(cwd)
         self.experiment = experiment
-        self.pty_mode = pty_mode
+        if key_mode is None:
+            key_mode = KeyMode.PTY if pty_mode else KeyMode.NONE
+        self.key_mode = key_mode
+        self.pty_mode = key_mode is KeyMode.PTY
         self.env = run_environment(env)
         self.record = record
         self.lock = lock
@@ -353,7 +379,11 @@ class Runner:
                 self.command,
                 cwd=self.cwd,
                 env=self.env,
-                stdin=subprocess.DEVNULL,
+                stdin=(
+                    subprocess.PIPE
+                    if self.key_mode is KeyMode.LINES
+                    else subprocess.DEVNULL
+                ),
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
                 start_new_session=True,
@@ -421,6 +451,12 @@ class Runner:
             self._errors.append(text)
 
     def _finish(self, returncode: int) -> None:
+        if self._proc is not None and self._proc.stdin is not None:
+            with self._pty_lock:
+                try:
+                    self._proc.stdin.close()
+                except OSError:
+                    pass
         self.returncode = returncode
         self.end_time = datetime.now()
         self._end_mono = time.monotonic()
@@ -533,23 +569,36 @@ class Runner:
             return self.wait(5.0)
         return None
 
-    # -- PTY keys ---------------------------------------------------------------
+    # -- interactive keys -------------------------------------------------------
 
-    def _write_pty(self, data: bytes) -> None:
-        if not self.pty_mode:
-            raise RuntimeError("keys can only be sent in PTY mode")
+    def _write_key(self, action: str) -> None:
+        if self.key_mode is KeyMode.NONE:
+            raise RuntimeError("this run accepts no keys (not an interactive run)")
+        data = KEY_BYTES[self.key_mode][action]
         with self._pty_lock:
-            if self._pty_master is None:
+            if self.key_mode is KeyMode.PTY:
+                if self._pty_master is None:
+                    raise RuntimeError("the process has ended")
+                os.write(self._pty_master, data)
+                return
+            assert self._proc is not None
+            stdin = self._proc.stdin
+            if stdin is None or stdin.closed or self._done.is_set():
                 raise RuntimeError("the process has ended")
-            os.write(self._pty_master, data)
+            try:
+                stdin.write(data)
+                stdin.flush()
+            except (BrokenPipeError, ValueError):
+                raise RuntimeError("the process has ended") from None
 
     def mark(self) -> None:
-        """Enter: mark an event (``lia_gas_response_interactive``)."""
-        self._write_pty(MARK)
+        """Mark an event (``lia_gas_response_interactive``): one write."""
+        self._write_key("mark")
 
     def stop_recording(self) -> None:
-        """Esc: stop recording and start the analysis."""
-        self._write_pty(STOP_RECORDING)
+        """Stop recording and start the analysis: one write, never merged
+        with a mark."""
+        self._write_key("stop")
 
 
 def _decode(raw: bytes) -> str:
