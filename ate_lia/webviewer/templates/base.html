@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title or "GMOS-LIA results" }} · GMOS-LIA viewer</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/">GMOS-LIA results</a>
+  {% if crumbs %}
+  <nav class="crumbs">
+    {% for name, url in crumbs %}{% if not loop.first %}<span class="sep">/</span>{% endif %}{% if url and not loop.last %}<a href="{{ url }}">{{ name }}</a>{% else %}<span>{{ name }}</span>{% endif %}{% endfor %}
+  </nav>
+  {% endif %}
+  <span class="spacer"></span>
+  <a href="/plots/">Plots root</a>
+  <a href="{{ url_for('logout') }}">Log out</a>
+</header>
+<main>
+{% block content %}{% endblock %}
+</main>
+<div id="lightbox" hidden>
+  <figure><img alt=""><figcaption></figcaption></figure>
+</div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

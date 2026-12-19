@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ title }}</h1>
+<p class="muted">
+  {% if not loose %}<span class="stat" data-p="{{ body.listing.rel }}" data-root="{{ root_arg }}" data-field="files">{{ stats.files if stats else "…" }}</span> files,
+  <span class="stat" data-p="{{ body.listing.rel }}" data-root="{{ root_arg }}" data-field="size">{{ (stats.size if stats else None)|size }}</span> ·{% endif %}
+  in {{ body.listing.sides|join(" + ") }}
+</p>
+{% if config_text is not none %}
+<details class="config" open>
+  <summary>Configuration used <a href="/raw/{{ ('Results/' ~ body.listing.rel ~ '/config_used.toml')|urlpath }}?download=1">download</a></summary>
+  <pre>{{ config_text }}</pre>
+</details>
+{% endif %}
+<form method="post" action="/zip" id="zipform">
+  <input type="hidden" name="base" value="{{ body.listing.rel }}">
+  {% if root_arg %}<input type="hidden" name="root" value="{{ root_arg }}">{% endif %}
+  <div class="toolbar">
+    <a class="button" href="{{ zip_url }}">Download folder as zip…</a>
+    <span class="sep"></span>
+    Select: <button type="button" data-select="csv">all CSV</button>
+    <button type="button" data-select="image">all images</button>
+    <button type="button" data-select="all">all</button>
+    <button type="button" data-select="none">none</button>
+    <button type="submit" id="zipsel" disabled>Zip selected</button>
+    <span id="selinfo" class="muted"></span>
+  </div>
+  <div class="body">
+  {% include "_folder_body.html" %}
+  </div>
+</form>
+{% endblock %}

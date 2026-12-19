@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ entry.name }}</h1>
+<p class="muted"><span class="tag {{ root|lower }}">{{ root }}</span> {{ entry.rel_path }} · {{ entry.size|size }} · {{ entry.mtime|time }}
+  · <a class="button" href="{{ raw_url }}?download=1">Download</a></p>
+{% if kind == "image" %}
+  <p><a href="{{ raw_url }}"><img class="full" src="{{ raw_url }}" alt="{{ entry.name }}"></a></p>
+{% elif kind == "csv" %}
+  {% if csv.preamble %}
+  <h2>Settings</h2>
+  <div class="preamble">
+  {% for label, settings in csv.preamble.items() %}
+    <table class="kv"><caption>{{ label or "(no label)" }}</caption>
+    {% for k, v in settings.items() %}<tr><th>{{ k }}</th><td>{{ v }}</td></tr>{% endfor %}
+    </table>
+  {% endfor %}
+  </div>
+  {% endif %}
+  {% if csv.preamble_raw %}
+  <h2>{{ "Other preamble rows" if csv.header_found else "First rows (no table header found)" }}</h2>
+  <pre>{% for r in csv.preamble_raw %}{{ r|join(",") }}
+{% endfor %}</pre>
+  {% endif %}
+  {% if csv.header_found %}
+  <h2>Data <span class="muted">(first {{ csv.rows|length }} rows{% if csv.more %}; download the file for the rest{% endif %})</span></h2>
+  <div class="scroll"><table class="list data">
+    <thead><tr>{% for h in csv.header %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for r in csv.rows %}<tr>{% for c in r %}<td>{{ c }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table></div>
+  {% endif %}
+{% elif kind == "text" %}
+  {% if truncated %}<p class="muted">Large file: showing the last {{ text_limit|size }}. Download it for the whole text.</p>{% endif %}
+  <pre class="text">{{ text }}</pre>
+{% else %}
+  <p class="muted">No preview for this file type.</p>
+{% endif %}
+{% endblock %}

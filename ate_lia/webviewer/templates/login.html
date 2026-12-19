@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<form class="login" method="post" action="{{ url_for('login') }}">
+  <h1>GMOS-LIA results</h1>
+  <input type="hidden" name="next" value="{{ next_url }}">
+  <label>Password <input type="password" name="password" autofocus required></label>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <button type="submit">Log in</button>
+</form>
+{% endblock %}

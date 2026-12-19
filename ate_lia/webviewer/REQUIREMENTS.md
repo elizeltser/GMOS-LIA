@@ -48,10 +48,9 @@ ate_lia/webviewer/
 └── tests/                 pytest, using a temporary fake results tree
 ```
 
-Tests live in `tests/` here, or in `../tests/test_webviewer_*.py`. Decide which when
-the first test is written. The root `pyproject.toml` sets
-`testpaths = ["ate_lia/tests"]`, so tests in this folder need that setting
-extended.
+Tests live in `tests/` here, named `test_webviewer_*.py` (unique names, because
+the test folders have no `__init__.py`). The root `pyproject.toml` lists this
+folder in `testpaths`.
 
 ## 4. Basic functionality
 
@@ -185,8 +184,9 @@ leaf      file group  files sharing a stem: 1510Hz.csv + 1510Hz_digest.csv + 151
   `plotting/lia_analysis.py::_results_to_plot_path`. Re-implement it here in a few
   lines instead of importing it: importing `plotting` pulls in matplotlib and the
   ATE package.
-- Plot folders that have no Results counterpart are listed on a separate
-  "Plots only" page, so they stay reachable. Loose `.png` files at the top of the
+- Plot folders that have no Results counterpart are listed in a "Plots only"
+  table on the start page and the setup pages, so they stay reachable.
+  `/plots/<path>` browses the plots root on its own. Loose `.png` files at the top of the
   plots root are hidden by the default `.webviewignore` (W-FLT-4).
 
 ### 5.3 Pages and routes (`server.py`)
