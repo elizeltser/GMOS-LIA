@@ -1,0 +1,37 @@
+# Noise spectrum of the new die (pair 1-4) for the thesis, 2026-12-19: heaters 2.5 V, gate 0.95 V,
+# V_SCU1 = 3.1 V; V_SCU2 = 3.253 V balances the drains so the DC-coupled SR560 (G=100,
+# filter bypass) stays near 0 V output (found with three 2 s probes, dc_probe_balance*).
+[ate]
+debug_device_io = false
+[ate.heater1]
+voltage = 2.5
+current = 0.5
+[ate.heater3]
+voltage = 2.5
+current = 0.5
+[experiment]
+gmos_id = "unknown"
+selected_transistors = "1-4"
+gas_bottle = ""
+v_scu1 = 3.1
+v_scu2 = 3.253
+scu_compliance = 1.5e-5
+gate_voltage = 0.95
+lia_amplitude = 0.0
+startup_settle = 60.0
+amplifier_gain = 100.0
+amplifier_coupling = "DC"
+amplifier_filter = "bypass"
+show_trendline = false
+channel = 3
+coupling = "DC"
+volts_full_scale = 3.2
+channel_offset = 0.0
+impedance = "ONEMeg"
+acquisition_mode = "HRESolution"
+f_min = 1.0
+f_max = 10000.0
+duration_s = 120.0
+sample_rate_hz = 50000.0
+window = "hann"
+session_folder = "noise_spectrum_H2V5_Vg095_D3V1_G100_2026-12-19"

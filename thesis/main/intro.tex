@@ -239,10 +239,9 @@ In all of these schemes, the gas signal is a slow change of a \gls{dc} level.
 In this frequency range, the flicker noise of the transistors, amplifier
 offsets, and slow thermal drift are largest, and flicker noise is the
 dominant noise in this measurement method.
-% TODO: source for flicker noise being dominant (measurement in this work or a reference)
-The noise spectrum of the readout used in this work, including its
-flicker-noise corner, is reported in Chapter~\ref{ch:results}.
-% TODO: check this forward reference once the noise spectrum is in the results chapter
+% TODO: add a literature source for flicker noise being dominant; the measurement of this work (Section res_noise, flicker-limited up to at least 3 kHz) supports it for this readout.
+The noise spectrum of the readout used in this work, including the extent of
+its flicker-noise region, is reported in Section~\ref{sec:res_noise}.
 With these readouts, ethylene was measured at concentrations of
 1--100~\text{ppm}~\cite{shlenkevitch2020foodwaste} and
 5--1000~\text{ppm}~\cite{ashkar2025pdpt}, while the modeling
@@ -301,7 +300,8 @@ contrast, falls only in proportion to $1/\sqrt{f}$. Above the thermal corner,
 the signal-to-noise ratio of heater modulation therefore decreases with
 frequency, and the best modulation frequency lies at a few tens of hertz. At
 these frequencies, the flicker noise of the readout electronics is large.
-% TODO: cite a typical flicker-noise corner of a low-noise readout, or refer to the measured corner once Chapter 4 is written
+In the readout of this work, flicker noise dominates up to at least 3~kHz
+(Section~\ref{sec:res_noise}).
 
 A modulated gate voltage reaches the drain current electrically, through the
 transconductance of the transistor. It does not pass through the thermal

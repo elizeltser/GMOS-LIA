@@ -30,6 +30,14 @@ voltage = 2.5
 current = 0.5
 
 [experiment]
+# Device and gas identification, written to the header of
+# operating_point_sweep.csv with every other field. gmos_id and
+# selected_transistors are required; selected_transistors must be
+# "1-4", "2-5" or "3-6". gas_bottle is the bottle concentration in ppm.
+gmos_id = ""                    # fill in: the run refuses to start while empty
+selected_transistors = "1-4"    # check: "1-4", "2-5" or "3-6"
+gas_bottle = "100"
+
 # Heater ch1/ch3 voltage (V) per step, applied to both channels simultaneously.
 heater_voltages = [2, 2.5, 2.7, 3.0, 3.2]
 
@@ -46,12 +54,13 @@ session_folder = "operating_point_sweep_run"   # subfolder under Results/Operati
 # comparison plot (nearest swept offset is used if it doesn't match exactly).
 plot_offset_value = 0.9
 
-# Baseline bias voltage each SCU is held at while the other channel is swept.
-v_scu1 = 2.01
-v_scu2 = 2.0
-scu_compliance = 1e-4
+# Baseline SCU voltage (supply of the 330 kOhm drain resistor) each SCU is
+# held at while the other channel is swept.
+v_scu1 = 3.1
+v_scu2 = 3.1
+scu_compliance = 30e-6   # 30 uA: allows the full "macro" I-V curve
 offset = 0.9
-amplitude = 25e-3
+amplitude = 0.0          # no AC gate drive for a DC I-V curve (SR860 sets its 1 nV minimum)
 sensitivity = "MV500"
 filter_slope = "DB24"
 time_constant = "MS100"
@@ -59,8 +68,9 @@ input_coupling = "DC"
 input_source = "A"
 input_range = "V1"
 
+# SCU supply voltages; keep stop <= 3.8 V.
 [experiment.scu_voltages]
-start = 2.0
-stop = 5.0
+start = 0.01
+stop = 3.8
 num = 30
 scale = "log"

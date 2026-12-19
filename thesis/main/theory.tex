@@ -182,9 +182,11 @@ small imposes:
 An upper bound on $R_s$ follows from the requirement that the transistor
 remains in subthreshold saturation, $V_{\mathrm{DS}} \geq 3V_T$, at the largest
 drain current reached during operation, $I_{D,\mathrm{max}}$, including the
-signal swing $g_m v_g$. With the drain supply voltage $V_D$, this gives
+signal swing $g_m v_g$. The drain supply voltage $V_{\mathrm{DD}}$ is applied at
+the far end of $R_s$, so that the drain voltage is
+$V_{\mathrm{DS}} = V_{\mathrm{DD}} - I_D R_s$. This gives
 \begin{equation}
-  R_s \leq \frac{V_D - 3V_T}{I_{D,\mathrm{max}} + g_m v_g}.
+  R_s \leq \frac{V_{\mathrm{DD}} - 3V_T}{I_{D,\mathrm{max}} + g_m v_g}.
   \label{eq:Rs_upper}
 \end{equation}
 A larger $R_s$ collapses $V_{\mathrm{DS}}$ when the pixel temperature, and

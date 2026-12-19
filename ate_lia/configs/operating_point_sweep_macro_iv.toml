@@ -1,0 +1,47 @@
+# Macro I-V view of the GMOS pair for the thesis (results.tex, Section
+# "Current--Voltage Characterization and Operating Point"), 2026-12-19.
+# Run: .venv/bin/python ate_lia/sources/main.py -e operating_point_sweep -c ate_lia/configs/operating_point_sweep_macro_iv.toml
+
+[ate]
+debug_device_io = false
+
+[ate.heater1]
+voltage = 2.5
+current = 0.5
+
+[ate.heater3]
+voltage = 2.5
+current = 0.5
+
+[experiment]
+gmos_id = "unknown"
+selected_transistors = "1-4"
+gas_bottle = ""            # no gas during this I-V sweep
+
+heater_voltages = [2.5, 2.7, 2.9]
+lia_offsets = [0.80, 0.85, 0.90, 0.95, 1.00, 1.05, 1.10]
+
+heater_settle = 60.0
+offset_settle = 5.0
+point_settle = 0.5
+
+session_folder = "macro_iv_2026-12-19"
+plot_offset_value = 0.95
+
+v_scu1 = 3.1
+v_scu2 = 3.1
+scu_compliance = 30e-6
+offset = 0.95
+amplitude = 0.0
+sensitivity = "MV500"
+filter_slope = "DB24"
+time_constant = "MS100"
+input_coupling = "AC"
+input_source = "A"
+input_range = "V1"
+
+[experiment.scu_voltages]
+start = 0.01
+stop = 3.8
+num = 30
+scale = "log"

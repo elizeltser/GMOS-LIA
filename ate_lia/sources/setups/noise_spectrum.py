@@ -11,7 +11,7 @@ from datetime import datetime
 
 import ATE
 import numpy as np
-from config import ATEConfig, NoiseSpectrumConfig
+from config import ATEConfig, NoiseSpectrumConfig, config_rows
 from plotting.noise_spectrum import NoiseSpectrumCompiler
 from scipy.signal import welch
 
@@ -47,6 +47,7 @@ class NoiseSpectrumSetup(SetupBase):
     @SetupBase.setup_ate
     def run(self) -> None:
         cfg = self.config
+        cfg.require_device_info("NoiseSpectrumSetup")
         if cfg.f_min <= 0 or cfg.f_max <= cfg.f_min:
             raise ValueError("require 0 < f_min < f_max")
         if cfg.sample_rate_hz < 2 * cfg.f_max:
@@ -58,6 +59,7 @@ class NoiseSpectrumSetup(SetupBase):
         stem = cfg.session_folder or f"noise_spectrum_{datetime.now():%Y%m%d_%H%M%S}"
         out_dir = os.path.join(self.results_dir, stem)
         os.makedirs(out_dir, exist_ok=True)
+        self.record_output_dir(out_dir)
         logger.info(f"Starting NoiseSpectrumSetup -> {out_dir}")
 
         n_points = int(round(cfg.duration_s * cfg.sample_rate_hz))
@@ -253,6 +255,9 @@ class NoiseSpectrumSetup(SetupBase):
         spec_path = os.path.join(out_dir, "noise_spectrum.csv")
         with open(spec_path, "w", newline="") as f:
             writer = csv.writer(f)
+            writer.writerows(
+                row + [""] * (3 - len(row)) for row in config_rows(cfg)
+            )
             writer.writerows(self.snapshot.as_rows(width=3))
             writer.writerow(["frequency_hz", "psd_v2_per_hz", "asd_v_per_sqrt_hz"])
             writer.writerows(zip(freq, psd, asd))

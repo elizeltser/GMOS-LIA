@@ -25,19 +25,45 @@ sensitivity used for sensing. The output characteristic
 $I_D(V_{\mathrm{DS}})$ shows that the current saturates once
 $V_{\mathrm{DS}}$ exceeds a few $V_T$, as required by the readout of
 Section~\ref{sec:readout_config}.
-% TODO (author): add the I-V figures (transfer characteristics at several heater voltages, output characteristic) and the extracted slope factor n with its spread between transistors
+Figure~\ref{fig:res_iv} shows both characteristics of a pixel pair. The
+drain supply $V_{\mathrm{DD}}$ of each transistor was swept from 10~mV to
+3.8~V through its load resistor, at gate voltages from 0.80 to 1.10~V and
+heater voltages of 2.5, 2.7 and 2.9~V, with the gate excitation switched off.
+The drain-source voltage was computed as
+$V_{\mathrm{DS}} = V_{\mathrm{DD}} - I_D R_s$. The value of $R_s$, fitted
+from the curves at $V_{\mathrm{GS}} = 1.10$~V, where the transistor is fully
+on, is 330--331~k$\Omega$ for both transistors. For gate voltages up to
+0.95~V at a heater voltage of 2.5~V, the current saturates once
+$V_{\mathrm{DS}}$ exceeds about 0.3~V. For gate voltages of 1.00~V and
+above, the transistor does not saturate within the supply range, and the
+current is set by $R_s$. In saturation, the current rises exponentially with
+the gate voltage. The slope is 202~mV/decade at a heater voltage of 2.5~V
+and increases to 213 and 226~mV/decade at 2.7 and 2.9~V, as expected from
+the increase of $V_T$ with the pixel temperature. These slopes correspond to
+$nV_T$ between 88 and 98~mV, well above the 35~mV assumed in
+Chapter~\ref{ch:method}. At a fixed gate voltage, raising the heater voltage
+by 0.2~V increases the drain current by a factor of about 1.8. At the same
+bias, the blind transistor carries 5--8\% more current than the active
+transistor.
+% TODO (author): the die id was not recorded for this measurement (gmos_id = unknown in Results/OperatingPointSweep/macro_iv_2026-12-19/operating_point_sweep.csv); pixel pair 1-4. State the die here and in the caption.
+% TODO (author): n itself needs the pixel temperature at each heater voltage (n = slope / (V_T ln 10)); the slopes at 2.9 V rest on two saturated points per transistor. Update the 35 mV of Chapter ch:method and the values derived from it (g_m, drain swing) with the measured nV_T.
 \begin{figure}[H]
   \centering
-  \fbox{\parbox[c][5cm][c]{0.8\textwidth}{\centering Placeholder: transfer
-    characteristics $I_D(V_{\mathrm{GS}})$ at several heater voltages and
-    output characteristic $I_D(V_{\mathrm{DS}})$.}}
+  \includegraphics[width=\textwidth]{graphics/iv_macro.png}
   \caption[Current--voltage characteristics]{Current--voltage
-    characteristics of a \gls{gmos} transistor. Placeholder for the
-    measured curves.}
+    characteristics of the pixel pair 1--4, with
+    $V_{\mathrm{DS}} = V_{\mathrm{DD}} - I_D R_s$ and $R_s = 330$~k$\Omega$.
+    (a)~Output characteristic $I_D(V_{\mathrm{DS}})$ of the active
+    transistor at a heater voltage of 2.5~V, for gate voltages from 0.80 to
+    1.10~V, with the load line of $V_{\mathrm{DD}} = 3.1$~V. (b)~Transfer
+    characteristic $I_D(V_{\mathrm{GS}})$ of the active (filled) and the
+    blind (open) transistor at $V_{\mathrm{DD}} = 3.8$~V, for points with
+    $V_{\mathrm{DS}} \geq 0.3$~V, with exponential fits and their slopes for
+    the three heater voltages.}
   \label{fig:res_iv}
 \end{figure}
 
-% TODO (author): state the operating point of the gas measurements (gate bias, heater voltages, drain currents of about 8 uA at V_D = 3.1 V) from a valid recording. The recordings in Results/ of 2026-10-21 (drain currents of about 2 uA) are not valid and must not be used. Note: the 224 Hz recording of Figure fig:res_gas_224 has a baseline of about 139.3 mV, very close to the 138.9 mV of Results/H2B9_A100_D3V1_G700_F224_Oct21_2, which was taken at about 2 uA. Check whether the 224 Hz gas recording was taken at the 2 uA operating point; if so, fix or remove it.
+% TODO (author): state the operating point of the gas measurements (gate bias, heater voltages, drain currents of about 8 uA at a drain supply V_DD = 3.1 V; the drain voltage is V_DD - I_D R_s) from a valid recording. The recordings in Results/ of 2026-10-21 (drain currents of about 2 uA) are not valid and must not be used. Note: the 224 Hz recording of Figure fig:res_gas_224 has a baseline of about 139.3 mV, very close to the 138.9 mV of Results/H2B9_A100_D3V1_G700_F224_Oct21_2, which was taken at about 2 uA. Check whether the 224 Hz gas recording was taken at the 2 uA operating point; if so, fix or remove it. Device swapped since; candidates from the 2026-12-19 sweep of the new pair 1-4 at V_DD = 3.1 V: heater 2.5 V, V_GS 0.95 V -> 7.4 / 7.8 uA (active / blind), V_DS about 0.64 / 0.51 V; heater 2.7 V, V_GS 0.90 V -> 7.5 / 8.0 uA, V_DS about 0.61 / 0.45 V. State the point actually used once the gas measurements are repeated.
 
 \section{Heater Sensitivity and Matching}
 \label{sec:res_matching}
@@ -46,29 +72,55 @@ Section~\ref{sec:readout_config}.
 \section{Noise Spectrum and Choice of the Modulation Frequency}
 \label{sec:res_noise}
 The noise spectrum was measured as described in
-Section~\ref{sec:freq_choice}, at the operating point of the gas
-measurements with the drains supplied with 3.1~V. The gate excitation was
-switched off and the preamplifier filters were bypassed. The output of the
-preamplifier was sampled at 5~kS/s, and its amplitude spectral density was
-referred to the input. Figure~\ref{fig:res_noise} shows the result.
-% TODO (author): remeasure at V_D = 3.1 V. The spectrum in the LIA paper was taken at 2.7 V and is not valid.
+Section~\ref{sec:freq_choice}, at the operating point of
+Section~\ref{sec:res_iv}: heater voltages of 2.5~V, a gate voltage of
+0.95~V and drain currents of 7.4 and 7.8~$\mu$A. The gate excitation was
+switched off. The preamplifier was \gls{dc}-coupled, with a gain of 100 and
+its filters bypassed. To keep its output within range, the two drain voltages
+were balanced: the drain supply of the active transistor was
+$V_{\mathrm{DD}} = 3.1$~V, and that of the blind transistor was raised to
+3.253~V, which brought the \gls{dc} output of the preamplifier to
+$-0.06$~V. The output was sampled at 50~kS/s for 120~s, and its amplitude
+spectral density was referred to the input. Figure~\ref{fig:res_noise}
+shows the result.
+% TODO (author): state the die (gmos_id = unknown in Results/NoiseSpectrumSetup/noise_spectrum_H2V5_Vg095_D3V1_G100_2026-12-19/noise_spectrum.csv); pixel pair 1-4.
 
-The model~\eqref{eq:noise_model} was fitted to the bins between the
-interference lines. The fit gives the flicker coefficient $A_f$, the white
-noise density $e_w$ and the corner frequency $f_c = A_f/e_w^2$. The mains
-line at 50~Hz and its odd harmonics dominate the region between 150 and
-650~Hz. The modulation frequencies were placed in two bands that are free
-of these lines and lie above $f_c$. The frequencies 224~Hz and 518~Hz were
-chosen in these bands.
-% TODO (author): fill in A_f, e_w and f_c from the new measurement, check that 224 Hz and 518 Hz still lie in quiet bands above f_c, and compare e_w with the floor estimated in Section~\ref{sec:noise_theory}
+The spectrum does not reach a white floor in the measured band. Away from
+the interference lines, the noise density falls continuously, from
+8.7~$\mu$V/$\sqrt{\text{Hz}}$ at 10~Hz to 1.3~$\mu$V/$\sqrt{\text{Hz}}$
+at 1~kHz, and its power spectral density is proportional to $f^{-0.72}$
+between 2~Hz and 3~kHz. Above about 4~kHz, it falls below the white floor of
+0.74~$\mu$V/$\sqrt{\text{Hz}}$ expected from the Johnson noise of $R_s$
+and the channel noise of both transistors
+(Section~\ref{sec:noise_theory}). This suggests a roll-off of the drain
+nodes rather than a white floor. The model~\eqref{eq:noise_model}
+therefore does not describe the spectrum, and $e_w$ and $f_c$ could not be
+determined from it. The readout is limited by flicker noise up to at least
+3~kHz.
+
+The mains line at 50~Hz and its odd harmonics are the largest interference
+lines, up to 1.3~mV/$\sqrt{\text{Hz}}$ at 150~Hz, and they remain visible
+up to about 2~kHz. A broadband interference appears between 7 and 8~kHz.
+The modulation frequencies of 224 and 518~Hz lie 24 and 18~Hz from the
+nearest mains harmonic. Around 518~Hz, the noise density is
+1.6~$\mu$V/$\sqrt{\text{Hz}}$ and free of lines. Around 224~Hz, it is
+2.3~$\mu$V/$\sqrt{\text{Hz}}$, and a narrow interference of about
+4~$\mu$V/$\sqrt{\text{Hz}}$ lies between 223.5 and 225.5~Hz. Both
+frequencies lie in the flicker region, where the noise density is two to
+three times the expected white floor. At 518~Hz it is 1.4 times lower than
+at 224~Hz.
+% TODO (author): the noise keeps falling up to about 3 kHz, so a higher f_ref would lower the noise further, up to the drain-node pole and the 50 Hz harmonics (visible to about 2 kHz). Decide whether to discuss this here or in Chapter conclusion, and whether to measure the drain-node pole (R_s with the SR560 input and cable capacitance).
 \begin{figure}[H]
   \centering
-  \fbox{\parbox[c][5cm][c]{0.8\textwidth}{\centering Placeholder: input-referred
-    noise spectral density at $V_D = 3.1$~V with the fitted
-    model~\eqref{eq:noise_model} and the two chosen modulation frequencies.}}
+  \includegraphics[width=\textwidth]{graphics/noise_spectrum.png}
   \caption[Noise spectrum of the readout]{Input-referred amplitude spectral
-    density of the differential readout with the gate excitation off.
-    Placeholder for the new measurement.}
+    density of the differential readout with the gate excitation off, at
+    heater voltages of 2.5~V, a gate voltage of 0.95~V and drain currents of
+    7.4 and 7.8~$\mu$A (preamplifier gain 100, 50~kS/s, 120~s). The
+    power-law fit excludes the mains harmonics and narrow lines. The dashed
+    line is the white floor expected from the Johnson noise of $R_s$ and the
+    channel noise of both transistors. The dotted lines mark the modulation
+    frequencies.
   \label{fig:res_noise}
 \end{figure}
 

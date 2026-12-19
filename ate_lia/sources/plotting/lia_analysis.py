@@ -867,7 +867,8 @@ class OperatingPointIVCompiler:
         fmt = ticker.FuncFormatter(PlotCompiler._smart_fmt)
         for series_val in series_values:
             matched = sorted(
-                (row["set_voltage"], row["measured_current"])
+                (row.get("measured_voltage", row["set_voltage"]),
+                 row["measured_current"])
                 for row in rows
                 if row[series_key] == series_val
             )

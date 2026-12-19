@@ -57,6 +57,11 @@ voltage = 2.9
 current = 0.6
 
 [experiment]
+gmos_id = ""                    # die id; required, the run refuses to start while empty
+selected_transistors = "1-4"    # "1-4", "2-5" or "3-6"
+gas_bottle = ""                 # bottle concentration in ppm, if gas is connected
+amplifier_coupling = "DC"       # SR560 input coupling, as set on the front panel
+amplifier_filter = "bypass"     # SR560 filter, as set on the front panel
 v_scu1 = 3.1                # V, SCU1 drain bias
 v_scu2 = 3.1                # V, SCU2 drain bias
 scu_compliance = 1.5e-5     # A, SCU current compliance (15 uA)

@@ -103,6 +103,65 @@ _SWEEP_FIELDS = (
 )
 
 
+# Allowed pixel pairs of a GMOS die: active-blind transistor numbers.
+SELECTED_TRANSISTORS: tuple[str, ...] = ("1-4", "2-5", "3-6")
+
+
+def check_selected_transistors(value: str | None) -> None:
+    """Raise ValueError unless ``value`` is None or one of SELECTED_TRANSISTORS."""
+    if value is not None and value not in SELECTED_TRANSISTORS:
+        raise ValueError(
+            f"selected_transistors must be one of {list(SELECTED_TRANSISTORS)}, "
+            f"got {value!r}"
+        )
+
+
+@dataclass
+class DeviceInfoConfig:
+    """Device and gas identification, written to the header of result CSVs.
+
+    ``gmos_id`` is the die id, ``selected_transistors`` the pixel pair (one of
+    ``SELECTED_TRANSISTORS``, checked at load) and ``gas_bottle`` the bottle
+    concentration in ppm as a string. Setups that use it call
+    ``require_device_info()`` before touching instruments.
+    """
+
+    gmos_id: str | None = None
+    selected_transistors: str | None = None
+    gas_bottle: str | None = None
+
+    def __post_init__(self) -> None:
+        check_selected_transistors(self.selected_transistors)
+
+    def require_device_info(self, setup_name: str) -> None:
+        """Raise ValueError if ``gmos_id`` or ``selected_transistors`` is unset."""
+        names = ("gmos_id", "selected_transistors")
+        missing = [n for n in names if not getattr(self, n)]
+        if missing:
+            raise ValueError(
+                f"{setup_name} requires {', '.join(missing)} in [experiment]"
+            )
+
+
+def config_rows(cfg: Any) -> list[list[Any]]:
+    """A config dataclass as CSV rows: a ``[config]`` label row, then one
+    ``[field, value]`` row per field (enums by name, lists joined by ';',
+    None as an empty cell)."""
+    rows: list[list[Any]] = [["config"]]
+    for f in fields(cfg):
+        value = getattr(cfg, f.name)
+        if isinstance(value, Enum):
+            value = value.name
+        elif isinstance(value, list):
+            value = ";".join(
+                f"{v:g}" if isinstance(v, float | int) else str(v) for v in value
+            )
+        elif value is None:
+            value = ""
+        rows.append([f.name, value])
+    return rows
+
+
 @dataclass
 class LIAInstrumentConfig:
     """LIA + SCU bias configuration shared by the readout and snap-capture modes.
@@ -340,7 +399,7 @@ class LIADriftEvolutionConfig:
 
 
 @dataclass
-class OperatingPointSweepConfig(LIAInstrumentConfig):
+class OperatingPointSweepConfig(LIAInstrumentConfig, DeviceInfoConfig):
     """Parameters for OperatingPointSweep: locate the GMOS's optimal DC
     operating point by characterizing SCU1/SCU2 IV curves across the LIA's
     DC reference offset and the heater temperature (PSU ch1/ch3).
@@ -357,6 +416,12 @@ class OperatingPointSweepConfig(LIAInstrumentConfig):
     ``plot_offset_value`` names the single ``lia_offsets`` value used for the
     "IV plot for every heater voltage" comparison plot (the nearest swept
     offset is used if it doesn't match exactly).
+
+    The device fields come from ``DeviceInfoConfig``; ``run()`` refuses to
+    start without ``gmos_id`` and ``selected_transistors``.
+
+    ``amplitude`` defaults to 0 here: the AC gate drive is not needed for a
+    DC I-V curve. The SR860 sets its minimum of 1 nV for 0.
     """
 
     heater_voltages: list[float] = field(default_factory=lambda: [2.5, 2.7, 3.0])
@@ -371,6 +436,7 @@ class OperatingPointSweepConfig(LIAInstrumentConfig):
     point_settle: float = 0.1
     session_folder: str | None = None
     plot_offset_value: float = 0.9
+    amplitude: float = 0.0
 
 
 @dataclass
@@ -496,7 +562,7 @@ class IVSweepConfig:
 
 
 @dataclass
-class NoiseSpectrumConfig:
+class NoiseSpectrumConfig(DeviceInfoConfig):
     """Parameters for NoiseSpectrumSetup: bias the device (SCU1/SCU2 drain,
     LIA gate offset), capture its differential-amplifier output on the scope,
     and compute its noise power spectral density over ``[f_min, f_max]``.
@@ -553,6 +619,11 @@ class NoiseSpectrumConfig:
     # the plot. Must match the live bench setting; the SR560 is manual/not
     # under GPIB control, see FSD.md.
     amplifier_gain: float = 1.0
+    # SR560 input coupling ("AC" or "DC") and filter setting as shown on the
+    # front panel (e.g. "bypass", "BP 1 Hz / 10 kHz 6 dB/oct"). Documented
+    # only, like amplifier_gain.
+    amplifier_coupling: str = ""
+    amplifier_filter: str = ""
 
     # Overlay a red-dashed "device noise" trendline on the plot: a rolling
     # median filter over ``trendline_window_hz`` (converted to an odd bin
