@@ -7,7 +7,14 @@ state file: they use ``tmp_path`` for all of them.
 import sys
 from pathlib import Path
 
+import importlib.util
+
 import pytest
+
+# Skip this folder (instead of failing collection) in a venv without the
+# optional extra, e.g. master's .venv: pip install -e ".[gui]" to run it.
+_MISSING = [m for m in ('tomlkit',) if importlib.util.find_spec(m) is None]
+collect_ignore_glob = ["test_*.py"] if _MISSING else []
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(REPO_ROOT) not in sys.path:

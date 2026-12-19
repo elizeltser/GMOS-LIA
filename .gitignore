@@ -114,3 +114,7 @@ __marimo__/
 
 # Editor session files (machine-specific)
 session.vim
+
+# Experiment GUI (ate_lia/GUI)
+.gui_run.lock
+run_experiment.sh.bak
