@@ -36,11 +36,11 @@ ANALYSIS_ONLY: frozenset[str] = frozenset(
 # Esc = stop) and therefore run on a pseudo-terminal.
 INTERACTIVE: frozenset[str] = frozenset({"lia_gas_response_interactive"})
 
-# How marks/stops reach the interactive experiments: "pty" (Enter/Esc on a
-# pseudo-terminal, works with the CLI on master today) or "lines" (``mark``/
-# ``stop`` lines on a stdin pipe, the line mode of branch ``cli-support``).
-# Switching needs no UI change (runner.KeyMode).
-INTERACTIVE_KEY_MODE: str = "pty"
+# How marks/stops reach the interactive experiments: "lines" (``mark``/``stop``
+# lines on a stdin pipe, the CLI's line mode when stdin is not a terminal) or
+# "pty" (Enter/Esc on a pseudo-terminal, the fallback for a CLI without line
+# mode). Switching needs no UI change (runner.KeyMode).
+INTERACTIVE_KEY_MODE: str = "lines"
 
 # G-OUT-1: the config field that names the result sub-folder. Default: the
 # field ``session_folder`` if the config has it. Exceptions, read from the
