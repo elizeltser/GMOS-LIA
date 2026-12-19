@@ -503,6 +503,11 @@ class Runner:
             return None
         return time.monotonic() - self.stop_requested_at
 
+    def restart_stop_timer(self) -> None:
+        """Count the stop timeout again from now, without sending a signal."""
+        if self.stop_requested_at is not None:
+            self.stop_requested_at = time.monotonic()
+
     def last_error(self) -> str:
         """The last ERROR/traceback line, else the last output line."""
         if self._errors:
