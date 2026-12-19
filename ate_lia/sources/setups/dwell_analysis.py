@@ -140,6 +140,7 @@ class DwellAnalysis(SetupBase):
         self.results_dir = os.path.join(
             "Results", "DwellAnalysis", datetime.now().strftime("%Y%m%d_%H%M%S"))
         os.makedirs(self.results_dir, exist_ok=True)
+        self.record_output_dir(self.results_dir)
 
     def run(self) -> None:
         if not self.config.dwell_csvs:

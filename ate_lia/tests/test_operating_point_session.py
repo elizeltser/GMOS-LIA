@@ -153,3 +153,44 @@ def test_monitor_status_without_a_started_monitor_raises():
     session = OperatingPointSession()
     with pytest.raises(MonitorStateError):
         session.monitor_status()
+
+
+def test_results_dir_is_created_only_when_monitoring_writes_a_file(monkeypatch):
+    # conftest runs every test in its own tmp_path, so the relative
+    # Results/OperatingPointSession/<timestamp> lands there.
+    import mcp_server.operating_point_session as ops
+
+    created_with_dir_present = []
+
+    class _FakeMonitor:
+        def __init__(self, read_sample, csv_path, snapshot, **kwargs):
+            self.csv_path = csv_path
+            created_with_dir_present.append(os.path.isdir(os.path.dirname(csv_path)))
+
+        def start(self):
+            pass
+
+    monkeypatch.setattr(ops, "ContinuousMonitor", _FakeMonitor)
+
+    session = OperatingPointSession()
+    parent = os.path.join("Results", "OperatingPointSession")
+    assert session.results_dir.startswith(parent)
+    assert not os.path.exists(session.results_dir)
+
+    # Opening and closing without recording leaves no session folder.
+    session.close()
+    assert not os.path.exists(session.results_dir)
+
+    session = OperatingPointSession()
+    session._lia = _FakeLIA()
+    session._scu1 = _FakeSCU([])
+    session._scu2 = _FakeSCU([])
+    session._psu = object()
+    monkeypatch.setattr(session, "snapshot_lia", lambda *a, **k: {})
+    monkeypatch.setattr(session, "snapshot_scu", lambda *a, **k: {})
+    monkeypatch.setattr(session, "snapshot_psu", lambda *a, **k: {})
+
+    result = session.start_monitoring(label="t")
+    assert os.path.isdir(session.results_dir)
+    assert created_with_dir_present == [True]
+    assert result["csv_path"] == os.path.join(session.results_dir, "monitor_t.csv")

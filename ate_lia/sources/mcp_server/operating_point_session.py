@@ -54,10 +54,12 @@ class OperatingPointSession(SetupBase):
         output_name: str = None,  # type: ignore
     ) -> None:
         super().__init__(output_name=output_name, ate_config=ate_config)
+        # The session folder is only named here; it is created by
+        # _ensure_results_dir() when the session first writes a file, so a
+        # session that never records anything leaves no empty folder behind.
         self.results_dir = os.path.join(
             "Results", "OperatingPointSession", datetime.now().strftime("%Y%m%d_%H%M%S")
         )
-        os.makedirs(self.results_dir, exist_ok=True)
 
         self._lia: "ATE.LIA | None" = None
         self._scu1: "ATE.SCU | None" = None
@@ -67,6 +69,11 @@ class OperatingPointSession(SetupBase):
         self._lock = threading.RLock()
         self._closed = False
         self._last_good_voltage: dict[str, float] = {"SCU1": 0.0, "SCU2": 0.0}
+
+    def _ensure_results_dir(self) -> str:
+        """Create the session result folder if needed and return its path."""
+        os.makedirs(self.results_dir, exist_ok=True)
+        return self.results_dir
 
     # -- lifecycle ---------------------------------------------------------
 
@@ -381,7 +388,7 @@ class OperatingPointSession(SetupBase):
                 self.snapshot_psu(self._psu, channel=ch)
 
             stem = label or datetime.now().strftime("%H%M%S")
-            csv_path = os.path.join(self.results_dir, f"monitor_{stem}.csv")
+            csv_path = os.path.join(self._ensure_results_dir(), f"monitor_{stem}.csv")
 
             def _read_sample():
                 with self._lock:

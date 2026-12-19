@@ -75,6 +75,7 @@ class OperatingPointOffsetSweep(SetupBase):
         stem = cfg.session_folder or f'operating_point_offset_sweep_{timestamp}'
         out_dir = os.path.join(self.results_dir, stem)
         os.makedirs(out_dir, exist_ok=True)
+        self.record_output_dir(out_dir)
         logger.info(f"Starting OperatingPointOffsetSweep -> {out_dir}")
 
         rows: list[dict] = []

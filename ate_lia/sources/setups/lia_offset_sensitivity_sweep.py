@@ -108,6 +108,7 @@ class LIAOffsetSensitivitySweep(SetupBase):
         stem = cfg.session_folder or f'lia_offset_sensitivity_sweep_{timestamp}'
         out_dir = os.path.join(self.results_dir, stem)
         os.makedirs(out_dir, exist_ok=True)
+        self.record_output_dir(out_dir)
         logger.info(f"Starting LIAOffsetSensitivitySweep -> {out_dir}")
 
         header = ['psu_voltage', 'scu_bias_voltage', 'lia_offset',

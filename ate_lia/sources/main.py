@@ -3,6 +3,7 @@ import logging
 import os
 import sys
 from dataclasses import replace
+from datetime import datetime
 
 # Add ate_lia/sources/ to path so ATE and setups are importable as top-level packages
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -180,7 +181,28 @@ def main():
         kwargs["config"] = experiment_config
 
     experiment = setup_cls(**kwargs)
-    experiment.run()
+    completed = False
+    try:
+        experiment.run()
+        completed = True
+    finally:
+        # Keep the exact configuration of this run (all fields, after the
+        # overrides above) next to its results, also when the run failed.
+        command = f"main.py --experiment {args.experiment}"
+        if args.config:
+            command += f" --config {args.config}"
+        if args.output_name:
+            command += f" --output-name {args.output_name}"
+        experiment.write_config_used(
+            experiment_config,
+            args.experiment,
+            completed=completed,
+            header=(
+                f"Configuration used by: {command}\n"
+                f"Written: {datetime.now().isoformat(timespec='seconds')}"
+                + ("" if completed else " (the run did not complete)")
+            ),
+        )
 
 
 if __name__ == "__main__":
