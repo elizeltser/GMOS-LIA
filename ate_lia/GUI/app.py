@@ -93,6 +93,7 @@ class App:
         self.run_experiment_name: str | None = None
         self.run_target: ResultTarget | None = None
         self.closing = False
+        self._destroyed = False
         self._dialog_open = False
         self._term_offered = False
         self._kill_offered = False
@@ -408,14 +409,21 @@ class App:
         label = "mark" if action == "mark" else "stop recording"
         self.log_view.add_gui_message(f"sent {label}")
 
+    def _destroy(self) -> None:
+        self._destroyed = True
+        self.root.destroy()
+
     def _poll(self) -> None:
+        if self._destroyed:
+            return
         try:
             self._drain_queue()
             self._check_stop_escalation()
             if self.runner is not None:
                 self.run_panel.update_state(self.runner, self.run_experiment_name)
         finally:
-            self.root.after(POLL_MS, self._poll)
+            if not self._destroyed:
+                self.root.after(POLL_MS, self._poll)
 
     def _drain_queue(self) -> None:
         runner = self.runner
@@ -449,7 +457,7 @@ class App:
         if self.session is not None:
             self.run_panel.set_interactive(self.session.info.interactive)
         if self.closing:
-            self.root.destroy()
+            self._destroy()
 
     def _check_stop_escalation(self) -> None:
         """G-RUN-4: offer SIGTERM after the timeout, then SIGKILL."""
@@ -627,7 +635,7 @@ class App:
         if not self._ask_save_changes():
             return
         self._save_state()
-        self.root.destroy()
+        self._destroy()
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
