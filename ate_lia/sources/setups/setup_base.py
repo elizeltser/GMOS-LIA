@@ -5,6 +5,7 @@ SetupBase: base class for all experiment setups.
 import csv
 import logging
 import os
+import time
 from dataclasses import dataclass, field
 from datetime import datetime
 from functools import wraps
@@ -15,10 +16,16 @@ import pyvisa
 from pyvisa.constants import StatusCode
 import ATE
 from config import ATEConfig
+from config_toml import write_config_toml
 
 logger = logging.getLogger(__name__)
 
 D = TypeVar("D", bound=ATE.ATEBase)
+
+# File modification times come from the kernel's coarse clock and can be a few
+# milliseconds behind time.time(); allow this much when deciding whether a
+# file was written by the current run (SetupBase._detect_output).
+_MTIME_SLACK_S = 1.0
 
 
 @dataclass
@@ -91,6 +98,12 @@ class SetupBase:
         os.makedirs(self.results_dir, exist_ok=True)
         self.rm: pyvisa.ResourceManager = pyvisa.ResourceManager()
         self.snapshot: SetupSnapshot = SetupSnapshot()
+        # Where this run wrote its results, for write_config_used(): the
+        # session folder (record_output_dir) or the flat result files
+        # (record_output_file, called by save_results).
+        self._created_at: float = time.time()
+        self._output_dir: str | None = None
+        self._output_files: List[str] = []
 
     @staticmethod
     def setup_ate(test_method):
@@ -214,6 +227,133 @@ class SetupBase:
                     sleep(retry_delay)
         raise last_exc
 
+    # -- record of the run's output, and config_used.toml ------------------
+
+    def record_output_dir(self, path: str) -> None:
+        """Note the session folder this run writes its results into.
+
+        Setups that pick their own ``Results/<SetupClass>/<session>/`` folder
+        call this once they create it, so ``write_config_used`` puts
+        ``config_used.toml`` there.
+        """
+        self._output_dir = path
+
+    def record_output_file(self, path: str) -> None:
+        """Note a result file written directly into ``Results/<SetupClass>/``
+        (no session folder). ``save_results`` calls this itself."""
+        self._output_files.append(path)
+
+    def _detect_output(self) -> tuple[str | None, str | None]:
+        """Fallback for setups that recorded nothing: look in
+        ``Results/<SetupClass>/`` for what this run wrote (files modified
+        since the setup was created). Returns ``(session_dir, flat_file)``;
+        both ``None`` if nothing, or nothing unambiguous, was found."""
+        base = os.path.join("Results", type(self).__name__)
+        if not os.path.isdir(base):
+            return None, None
+        dirs: List[str] = []
+        files: List[str] = []
+        for entry in sorted(os.scandir(base), key=lambda e: e.name):
+            if entry.is_dir():
+                if self._tree_written_since(entry.path):
+                    dirs.append(entry.path)
+            elif entry.is_file() and not entry.name.endswith("config_used.toml"):
+                if entry.stat().st_mtime >= self._created_at - _MTIME_SLACK_S:
+                    files.append(entry.path)
+        if len(dirs) == 1 and not files:
+            return dirs[0], None
+        if not dirs and len(files) == 1:
+            return None, files[0]
+        if dirs or files:
+            logger.warning(
+                f"config_used.toml: cannot tell which output in {base} belongs "
+                f"to this run ({len(dirs)} folder(s), {len(files)} file(s))"
+            )
+        return None, None
+
+    def _tree_written_since(self, folder: str) -> bool:
+        for root, _dirs, names in os.walk(folder):
+            for name in names:
+                try:
+                    mtime = os.path.getmtime(os.path.join(root, name))
+                    if mtime >= self._created_at - _MTIME_SLACK_S:
+                        return True
+                except OSError:
+                    continue
+        return False
+
+    def _output_exists(self) -> bool:
+        """True if a recorded session folder holds a file, or a recorded
+        flat result file exists (detected output always exists)."""
+        if self._output_dir is None and not self._output_files:
+            return True
+        if self._output_dir is not None and os.path.isdir(self._output_dir):
+            for _root, _dirs, names in os.walk(self._output_dir):
+                if names:
+                    return True
+        return any(os.path.exists(p) for p in self._output_files)
+
+    def config_used_path(self) -> str | None:
+        """Where ``config_used.toml`` goes for this run, or ``None`` if the run
+        recorded no output and none was detected.
+
+        A session folder (recorded, or detected) gets ``config_used.toml``; a
+        flat result file ``<stem>.csv`` gets ``<stem>_config_used.toml`` next
+        to it.
+        """
+        session_dir = self._output_dir
+        flat_file = self._output_files[0] if self._output_files else None
+        if session_dir is None and flat_file is None:
+            session_dir, flat_file = self._detect_output()
+        if session_dir is not None:
+            return os.path.join(session_dir, "config_used.toml")
+        if flat_file is not None:
+            folder = os.path.dirname(flat_file)
+            stem = os.path.splitext(os.path.basename(flat_file))[0]
+            return os.path.join(folder, f"{stem}_config_used.toml")
+        return None
+
+    def write_config_used(
+        self,
+        experiment_config: Any,
+        experiment_name: str,
+        completed: bool = True,
+        header: str = "",
+    ) -> str | None:
+        """Write the configuration this run used (``self.ate_config`` and
+        ``experiment_config``, every field) as TOML, next to the run's output.
+
+        Called by ``main.py`` when the run ends, also when it failed. Goes into
+        the session folder when the run used one, else next to the flat result
+        file as ``<stem>_config_used.toml``. A completed run that wrote nothing
+        under ``Results/<SetupClass>/`` (e.g. an analysis that only plots)
+        gets ``Results/<SetupClass>/<stem>_config_used.toml``, with ``<stem>``
+        = ``--output-name`` or ``<experiment>_<timestamp>``. A failed run that
+        wrote nothing gets no file. Never raises: errors are logged. Returns
+        the path written, or ``None``.
+        """
+        try:
+            path = self.config_used_path()
+            if path is not None and not completed and not self._output_exists():
+                path = None  # recorded before failing, but nothing was written
+            if path is None:
+                if not completed:
+                    logger.info("Run wrote no results: no config_used.toml")
+                    return None
+                stem = self.output_name or (
+                    f"{experiment_name}_"
+                    f"{datetime.fromtimestamp(self._created_at):%Y%m%d_%H%M%S}"
+                )
+                folder = os.path.join("Results", type(self).__name__)
+                os.makedirs(folder, exist_ok=True)
+                path = os.path.join(folder, f"{stem}_config_used.toml")
+            write_config_toml(path, self.ate_config, experiment_config, header)
+            logger.info(f"Configuration used saved to {path}")
+            return path
+        except Exception:
+            logger.exception("Could not write config_used.toml")
+            return None
+
     def save_results(
         self, data: Dict[str, List], filename: str, include_snapshot: bool = True
     ) -> str:
@@ -236,5 +376,6 @@ class SetupBase:
             writer.writerow(list(data.keys()))
             for row in zip(*data.values()):
                 writer.writerow(row)
+        self.record_output_file(filepath)
         logger.info(f"Results saved to {filepath}")
         return filepath

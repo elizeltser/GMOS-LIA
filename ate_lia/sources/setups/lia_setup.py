@@ -397,6 +397,7 @@ class LIAMeasurementSetup(SetupBase):
             f"settling={settling_time:g}s, meas={measurement_time:g}s, "
             f"dt={sample_interval:g}s"
         )
+        self.record_output_file(self.data_file)
         self._run_readout(
             lia_frequency,
             csv_path=self.data_file,
@@ -521,6 +522,7 @@ class LIAMeasurementSetup(SetupBase):
             f"Starting LIA snap_only: duration={cfg.duration:g}s, "
             f"dt={cfg.sample_interval:g}s → {self.data_file}"
         )
+        self.record_output_file(self.data_file)
         self._snap_capture(self.data_file, cfg.duration, cfg.sample_interval)
         logger.info("LIA snap_only complete.")
 
@@ -574,6 +576,7 @@ class LIAMeasurementSetup(SetupBase):
         )
         out_dir = os.path.join(self.results_dir, folder)
         os.makedirs(out_dir, exist_ok=True)
+        self.record_output_dir(out_dir)
         logger.info(f"Starting LIA snap sweep over {cfg.frequencies} Hz → {out_dir}")
         try:
             for i, f in enumerate(cfg.frequencies):
@@ -610,6 +613,7 @@ class LIAMeasurementSetup(SetupBase):
         )
         out_dir = os.path.join(self.results_dir, stem)
         os.makedirs(out_dir, exist_ok=True)
+        self.record_output_dir(out_dir)
         result_paths = [
             os.path.join(out_dir, f"scan_noise_f{f}.csv") for f in frequencies
         ]
@@ -786,6 +790,7 @@ class LIAMeasurementSetup(SetupBase):
         stem = cfg.session_folder or f"gas_response_interactive_{timestamp}"
         out_dir = os.path.join(self.results_dir, stem)
         os.makedirs(out_dir, exist_ok=True)
+        self.record_output_dir(out_dir)
         logger.info(
             f"Starting LIA gas_response_interactive @ {cfg.temperature:g}V, "
             f"{cfg.lia_frequency:g}Hz -> {out_dir}"

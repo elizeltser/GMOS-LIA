@@ -71,6 +71,7 @@ class HeaterResistanceSetup(SetupBase):
         stem = cfg.session_folder or f"heater_resistance_{datetime.now():%Y%m%d_%H%M%S}"
         out_dir = os.path.join(self.results_dir, stem)
         os.makedirs(out_dir, exist_ok=True)
+        self.record_output_dir(out_dir)
         csv_path = os.path.join(out_dir, "heater_resistance.csv")
         logger.info(f"Starting HeaterResistanceSetup -> {out_dir}")
 

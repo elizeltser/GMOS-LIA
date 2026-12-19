@@ -285,6 +285,7 @@ class DifferentialCalibration(SetupBase):
         stem = cfg.session_folder or f"differential_calibration_{timestamp}"
         out_dir = os.path.join(self.results_dir, stem)
         os.makedirs(out_dir, exist_ok=True)
+        self.record_output_dir(out_dir)
         csv_path = os.path.join(out_dir, "calibration.csv")
         logger.info(
             f"Starting DifferentialCalibration @ {cfg.temperature:g}V, "
