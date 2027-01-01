@@ -1,0 +1,50 @@
+# LIA gas frequency sweep (experiment "lia_gas_frequency_sweep"): R and its noise
+# at every frequency, swept up and then down, before the gas and after every
+# gas insertion.
+# Run: .venv/bin/python ate_lia/sources/main.py -e lia_gas_frequency_sweep \
+#          -c ate_lia/configs/lia_gas_frequency_sweep.example.toml --output-name <NAME>
+#
+# <NAME> names the result folder and files; note the gas there, not in this file.
+# The run waits for a key before the baseline sweeps and then once per gas
+# insertion. Esc aborts and shuts everything down.
+
+[ate]
+debug_device_io = false
+
+[ate.heater1]
+voltage = 3.1
+current = 0.5
+
+[ate.heater3]
+voltage = 3.1
+current = 0.5
+
+[experiment]
+frequencies = [228, 518, 943, 1247, 2346, 3497, 5173, 6498, 7286, 9166]   # Hz
+
+gas_insertions = 2         # each one: prompt, then an up and a down sweep
+
+bias_settle = 60.0         # s, after heater, gate offset and SCU voltages are on
+phase_settle = 10.0        # s, after the phase zero
+frequency_settle = 10.0    # s, after every frequency change (at least 10 time constants)
+measure_time = 20.0        # s of settled R averaged per point
+sample_interval = 0.25     # s
+settle_tolerance = 0.01    # drift within measure_time, as a fraction of R
+
+# Transistor bias
+offset = 0.975             # V, LIA DC offset = gate voltage
+v_scu1 = 3.00
+v_scu2 = 3.00
+scu_compliance = 1.5e-5    # A
+
+# LIA
+amplitude = 5e-3
+sensitivity = "MV500"
+filter_slope = "DB24"
+time_constant = "MS300"
+input_coupling = "AC"
+input_source = "A"
+input_range = "V1"
+
+# Documentation only: SR560 gain (V/V) as set by hand on the instrument.
+sr560_gain = 100

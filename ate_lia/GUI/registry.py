@@ -34,7 +34,9 @@ ANALYSIS_ONLY: frozenset[str] = frozenset(
 
 # §5.5: experiments that read single keys from a terminal (Enter = mark,
 # Esc = stop) and therefore run on a pseudo-terminal.
-INTERACTIVE: frozenset[str] = frozenset({"lia_gas_response_interactive"})
+INTERACTIVE: frozenset[str] = frozenset(
+    {"lia_gas_response_interactive", "lia_gas_frequency_sweep"}
+)
 
 # How marks/stops reach the interactive experiments: "lines" (``mark``/``stop``
 # lines on a stdin pipe, the CLI's line mode when stdin is not a terminal) or

@@ -127,6 +127,16 @@ class NoiseSpectrumSetup(SetupBase):
             f"capture aborted, details in {path}"
         )
 
+    @staticmethod
+    def _set_scu_filter(scu, cutoff_hz: float | None) -> None:
+        """Set the SCU channel-1 output low-pass filter to ``cutoff_hz``
+        (automatic filter off); leave it unchanged when ``None``."""
+        if cutoff_hz is None:
+            return
+        scu.write(":OUTP1:FILT:AUTO 0")
+        scu.write(":OUTP1:FILT 1")
+        scu.write(f":OUTP1:FILT:FREQ {cutoff_hz:g}")
+
     def _run_capture(
         self, cfg: NoiseSpectrumConfig, out_dir: str, n_points: int
     ) -> None:
@@ -139,12 +149,14 @@ class NoiseSpectrumSetup(SetupBase):
                 ATE.SourceFunction.VOLTAGE, cfg.scu_compliance, channel=1
             )
             scu1.set_voltage(cfg.v_scu1, channel=1)
+            self._set_scu_filter(scu1, cfg.scu_filter_hz)
             scu1.enable_output(channel=1)
 
             scu2.set_source_function(
                 ATE.SourceFunction.VOLTAGE, cfg.scu_compliance, channel=1
             )
             scu2.set_voltage(cfg.v_scu2, channel=1)
+            self._set_scu_filter(scu2, cfg.scu_filter_hz)
             scu2.enable_output(channel=1)
 
             logger.info(
@@ -158,6 +170,12 @@ class NoiseSpectrumSetup(SetupBase):
                 "gate_voltage_V": cfg.gate_voltage,
                 "amplitude_V": cfg.lia_amplitude,
             })
+            for tag, scu in (("SCU1", scu1), ("SCU2", scu2)):
+                self.snapshot.add(f"{tag}_filter", {
+                    "state": scu.query(":OUTP1:FILT?").strip(),
+                    "auto": scu.query(":OUTP1:FILT:AUTO?").strip(),
+                    "frequency_Hz": scu.query(":OUTP1:FILT:FREQ?").strip(),
+                })
             readings = {
                 "SCU1": self.snapshot_scu(scu1, channel=1, label="SCU1"),
                 "SCU2": self.snapshot_scu(scu2, channel=1, label="SCU2"),

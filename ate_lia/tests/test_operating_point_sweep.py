@@ -79,3 +79,41 @@ def test_noise_spectrum_config_has_device_info():
         NoiseSpectrumConfig(selected_transistors="1-5")
     with pytest.raises(ValueError, match="gmos_id"):
         NoiseSpectrumConfig().require_device_info("NoiseSpectrumSetup")
+
+
+def test_lambda_fit_recovers_parameters():
+    from setups.lambda_estimation import fit_lambda
+
+    v = [0.1, 0.2, 0.4] + [0.5 + 0.1 * k for k in range(20)]
+    i0, lam = 8e-6, 0.02
+    i = [i0 * (1 + lam * x) if x >= 0.5 else 1e-6 * x for x in v]
+    fit = fit_lambda(v, i, vds_min=0.5)
+    assert fit is not None and fit["n"] == 20
+    assert abs(fit["lam"] - lam) < 1e-9
+    assert abs(fit["r_o"] - 1 / (i0 * lam)) / (1 / (i0 * lam)) < 1e-9
+
+
+def test_lambda_fit_not_saturated():
+    from setups.lambda_estimation import fit_lambda
+
+    assert fit_lambda([0.01, 0.02, 0.03, 0.6], [1e-6] * 4, vds_min=0.5) is None
+
+
+def test_lambda_config_checks():
+    from config import LambdaEstimationConfig, load_config
+    from setups.lambda_estimation import LambdaEstimation
+
+    root = os.path.join(os.path.dirname(__file__), "..", "configs")
+    _, cfg = load_config(os.path.join(root, "lambda_estimation.example.toml"),
+                         LambdaEstimationConfig)
+    setup = LambdaEstimation(config=cfg)
+    setup._check_config()
+    volts = setup.scu_voltages()
+    assert volts[0] == 1.0 and volts[-1] == 10.0 and len(volts) == 91
+    with pytest.raises(ValueError, match="paired"):
+        LambdaEstimation(config=LambdaEstimationConfig(
+            gmos_id="x", selected_transistors="1-4", lia_offsets=[0.9]))._check_config()
+    with pytest.raises(ValueError, match="current_max"):
+        LambdaEstimation(config=LambdaEstimationConfig(
+            gmos_id="x", selected_transistors="1-4",
+            current_max=40e-6))._check_config()

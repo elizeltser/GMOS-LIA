@@ -11,43 +11,37 @@ the outline of the following chapters.
 Ethylene ($\mathrm{C}_2\mathrm{H}_4$) is a plant hormone that regulates the
 ripening and senescence of fruits and vegetables. The produce emits it
 during storage and transport, and its concentration indicates the state of
-ripening. Monitoring ethylene along the food supply chain can therefore
-reduce spoilage and food
+ripening. A sensor that tracks ethylene along the food supply chain can
+therefore reveal when produce is about to spoil, and so reduce food
 waste~\cite{kaur2024ethylene,shlenkevitch2020foodwaste,ashkar2025pdpt}.
-Produce responds to ethylene at concentrations below 1~\text{ppm}, so a
-useful sensor must resolve such concentrations. A sensor for this task
-should also be low-cost, mass-producible and power-efficient, so that it can
-be placed in storage rooms and transport containers.
-% TODO: check that kaur2024ethylene supports the physiological response below 1 ppm and the emission during storage
 The present study addresses the detection of ethylene at low concentrations
 with the \gls{gmos} sensor.
 
-Gas sensors are needed in many other fields as well. They warn of toxic,
-flammable and asphyxiating gases such as $\mathrm{CO}$, $\mathrm{H}_2\mathrm{S}$,
-$\mathrm{CH}_4$ and $\mathrm{CO}_2$, some of which are poisonous at
-\text{ppm}-level concentrations. Air-quality and climate networks track
-$\mathrm{NO}_x$, $\mathrm{SO}_2$, \glspl{voc} and greenhouse gases, and
-industry monitors $\mathrm{O}_2$ and trace gases in combustion control,
-semiconductor cleanrooms and chemical reactors.
-% TODO: cite sources for the application examples above
+Such monitoring places strict demands on the sensor. Most fruits ripen at
+ethylene concentrations between 0.1 and 1~\text{ppm}, so a useful sensor
+must resolve sub-\text{ppm} levels~\cite{chen2022ethylene}. It must also be
+low-cost, mass-producible and power-efficient, because one sensor is needed
+in every storage room and transport container. The same demands recur
+wherever gas sensors are deployed in large numbers. They warn of toxic and
+flammable gases such as $\mathrm{CO}$ and $\mathrm{CH}_4$ in homes and
+mines, track $\mathrm{NO}_x$, \glspl{voc} and greenhouse gases in
+air-quality and climate studies, and monitor $\mathrm{O}_2$ in industrial
+processes~\cite{liu2012survey}.
 
-Three main types of gas sensors are in use: catalytic sensors, which
-measure the heat of combustion, optical \gls{ndir} sensors, and
-electrochemical sensors.
-% TODO: metal-oxide sensors are discussed below as the most widely used type; reconcile with "three main types" and cite a review
-Ideal gas sensing nevertheless remains an open research problem. This work
-and the \gls{gmos} group focus on three of its challenges: detection at the
-\text{ppb} level, selectivity and drift.
-
-\gls{mox} sensor technology is currently the most widely used method for
-electronic gas sensing. Its operating principle is based on a heated
+Existing sensor technologies meet these demands only in part. \gls{mox}
+sensors are the most widely used for electronic gas
+sensing~\cite{liu2012survey}. Their operating principle is based on a heated
 semiconducting metal-oxide layer whose electrical resistance varies with
 exposure to oxidizing or reducing gases. While \gls{mox} sensors are
 inexpensive, they typically require high operating temperatures and humidity
 compensation, and they often suffer from long-term baseline
-drift~\cite{bulemo2025selectivity}.
-These limitations motivate the development of alternative gas-sensing
-technologies with improved stability, power consumption, and selectivity.
+drift~\cite{bulemo2025selectivity}. Catalytic sensors, which measure the
+heat of combustion, optical \gls{ndir} sensors, and electrochemical sensors
+are the main alternatives~\cite{liu2012survey}, but none of them combines
+low cost, low power and sub-\text{ppm} resolution. Ideal gas sensing
+therefore remains an open research problem. This work and the \gls{gmos}
+group focus on three of its challenges: detection at the \text{ppb} level,
+selectivity and drift.
 
 \section{The GMOS Gas Sensor}
 \label{sec:gmos}
@@ -239,7 +233,7 @@ In all of these schemes, the gas signal is a slow change of a \gls{dc} level.
 In this frequency range, the flicker noise of the transistors, amplifier
 offsets, and slow thermal drift are largest, and flicker noise is the
 dominant noise in this measurement method.
-% TODO: add a literature source for flicker noise being dominant; the measurement of this work (Section res_noise, flicker-limited up to at least 3 kHz) supports it for this readout.
+% TODO: add a literature source for flicker noise being dominant; the measurement of this work (Section res_noise: flicker noise from below 0.1 Hz up to its corner at about 0.6 kHz) supports it for this readout.
 The noise spectrum of the readout used in this work, including the extent of
 its flicker-noise region, is reported in Section~\ref{sec:res_noise}.
 With these readouts, ethylene was measured at concentrations of
@@ -290,7 +284,7 @@ response is a low-pass filter with the time constant
 $\tau_{\mathrm{th}} = C_{\mathrm{th}}/G_{\mathrm{th,arms}}$. A thermal time
 constant of 12~ms was measured for a micromachined transistor sensor in
 air~\cite{zviagintsev2017air}. Simulations of the \gls{gmos} pixel give
-4.2~ms~\cite{goikhman2023part3}, and about 8~ms in humid
+4.2~ms~\cite{goikhman2023part3} and about 8~ms in humid
 air~\cite{avraham2024part4}. The corresponding corner frequencies,
 $1/(2\pi\tau_{\mathrm{th}})$, lie between about 13 and 38~Hz. Above the
 corner, the temperature swing decreases in proportion to
@@ -300,7 +294,7 @@ contrast, falls only in proportion to $1/\sqrt{f}$. Above the thermal corner,
 the signal-to-noise ratio of heater modulation therefore decreases with
 frequency, and the best modulation frequency lies at a few tens of hertz. At
 these frequencies, the flicker noise of the readout electronics is large.
-In the readout of this work, flicker noise dominates up to at least 3~kHz
+In the readout of this work, the flicker-noise corner lies at about 0.6~kHz
 (Section~\ref{sec:res_noise}).
 
 A modulated gate voltage reaches the drain current electrically, through the
@@ -320,8 +314,8 @@ subthreshold, $g_m = I_D/(nV_T)$, so the low-frequency fluctuations of the
 drain current, including the flicker noise of the transistor itself, move
 $g_m$ by the same relative amount. These multiplicative fluctuations are not
 rejected by the lock-in detection, as shown in
-Section~\ref{sec:noise_theory}. The active--blind pair cancels only their
-part that is common to both pixels. The flicker noise of the two transistors
+Section~\ref{sec:noise_theory}. The active--blind pair cancels only the
+part of them that is common to both pixels. The flicker noise of the two transistors
 is uncorrelated and does not cancel. Second, the heaters are held at a
 constant temperature instead of being pulsed. Continuous heating consumes
 considerably more power than the duty-cycled heating of previous work.
@@ -349,8 +343,8 @@ at $f_{\mathrm{ref}}$. Noise outside the filter bandwidth around
 $f_{\mathrm{ref}}$ is rejected, so that a measurement placed above the
 flicker-noise corner avoids the $1/f$ region. The mixing and the filtering
 can also be carried out digitally on a low-cost microcontroller. Such an
-instrument offers much of the functionality of a commercial bench lock-in
-amplifier~\cite{harvie2023olia}. This makes a dedicated lock-in readout
+instrument offers much of the functionality of a commercial bench lock-in amplifier~\cite{harvie2023olia}.
+This makes a dedicated lock-in readout
 for the sensor practical. The detection equations and
 their implementation for the \gls{gmos} are given in
 Chapter~\ref{ch:theory}.

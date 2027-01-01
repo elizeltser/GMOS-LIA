@@ -59,7 +59,8 @@ checkout's configs: use it to read the real configs; save copies elsewhere.
    run first.
 7. **Interactive runs** (`lia_gas_response_interactive`): *Mark event* and
    *Stop recording* send Enter and Esc to the process, which runs on a
-   pseudo-terminal.
+   pseudo-terminal. In `lia_gas_frequency_sweep`, *Mark event* is the "continue"
+   key at every prompt and *Stop recording* aborts the run.
 8. **Export shell command…** shows and copies the command; *Append to
    run_experiment.sh* adds it as the one active block (backup
    `run_experiment.sh.bak` first).

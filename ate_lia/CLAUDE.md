@@ -93,12 +93,14 @@ Experiments (CLI `--experiment` names in parentheses; authoritative map is `_EXP
   - `lia_snap_sweep`: snap capture at each reference frequency, one CSV per frequency
   - `lia_readout`, `lia_noise_scan`: configure the LIA/SCUs and read out (needs attention)
   - `lia_gas_response_interactive`: operator-marked gas-dosing run at a fixed (temperature, frequency) operating point. Enter marks an event, Esc stops; writes one `gas_response.csv` (`index`/`event` columns) plus a time-series plot
+- `LIAGasFrequencySweep` (`lia_gas_frequency_sweep`): R and noise at each of `frequencies`, swept up then down, before the gas and after each of `gas_insertions` operator-confirmed insertions; writes `<name>_timeseries.csv` (whole run with events) and `<name>_table.csv` (settled values). The gas goes into `--output-name`, not the TOML
 - `LIADigestSweep` (`lia_digest_sweep`): digests already-captured snap CSVs into R/theta/drift-vs-frequency plots; touches no instruments
 - `LIADriftEvolution` (`lia_drift_evolution`): R-drift rate evolution across a captured sweep's digest files; touches no instruments
 - `HeaterSlopeTable` (`heater_slope_table`): recomputes heater-sensitivity points and slopes (N, σ, settle time, uncertainties) from MCP monitor CSVs; touches no instruments
 - `DwellAnalysis` (`dwell_analysis`): quantifies R drift rate and cold-start-to-cold-start operating-point shift from isolated-dwell MCP monitor CSVs; touches no instruments
 - `OperatingPointSweep` (`operating_point_sweep`): heater voltage x LIA offset, full SCU1/SCU2 IV curves per point
 - `OperatingPointOffsetSweep` (`operating_point_offset_sweep`): lighter variant, one current point per heater voltage x offset
+- `LambdaEstimation` (`lambda_estimation`): λ and r_o of both transistors at paired (heater, gate) points; linear SCU steps that stop at `current_max` or `vds_max`; writes `lambda_estimation.csv`, `lambda_fit.csv` and an I_D(V_DS) plot with the fits
 - `LIAOffsetSensitivitySweep` (`lia_offset_sensitivity_sweep`): heater-voltage x SCU-bias x LIA-offset sweep measuring active/blind current sensitivity to a small heater-voltage bump; writes `active.csv`/`blind.csv`
 - `DifferentialCalibration` (`lia_differential_calibration`): finds a heater-voltage (PSU ch1/ch3) operating point where LIA X is phase-locked and drift-free; bounded coordinate-descent PSU search driven by the X-vs-time slope; `notes` column narrates every action
 - `HeaterResistance` (`heater_resistance`): see below

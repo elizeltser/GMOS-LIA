@@ -273,6 +273,51 @@ class LIAGasResponseInteractiveConfig(LIAInstrumentConfig):
 
 
 @dataclass
+class LIAGasFrequencySweepConfig(LIAInstrumentConfig):
+    """Parameters for LIAGasFrequencySweep: R and its noise at every one of
+    ``frequencies``, swept up and then down, before the gas and again after
+    each of ``gas_insertions`` operator-confirmed gas insertions.
+
+    The heaters come from ``[ate.heater1]``/``[ate.heater3]`` (required); the
+    gate offset and the SCU voltages from ``LIAInstrumentConfig``. After the
+    bias is applied the run waits ``bias_settle``, measures the SCU currents,
+    zeroes the phase at the lowest frequency and waits ``phase_settle``. At
+    every frequency it waits ``frequency_settle``, then averages R over
+    ``measure_time``. A point is reported as not settled if R drifts by more
+    than ``settle_tolerance`` (fraction of R) and by more than three times the
+    noise within ``measure_time``.
+
+    The gas is not a parameter: note it in ``--output-name``, which names the
+    result folder and files.
+    """
+
+    frequencies: list[float] = field(
+        default_factory=lambda: [
+            228.0,
+            518.0,
+            943.0,
+            1247.0,
+            2346.0,
+            3497.0,
+            5173.0,
+            6498.0,
+            7286.0,
+            9166.0,
+        ]
+    )
+    gas_insertions: int = 2
+    bias_settle: float = 60.0
+    phase_settle: float = 10.0
+    frequency_settle: float = 10.0
+    measure_time: float = 20.0
+    sample_interval: float = 0.25
+    settle_tolerance: float = 0.01
+
+    # Documentation only, as in LIAGasResponseInteractiveConfig.
+    sr560_gain: float | None = None
+
+
+@dataclass
 class DifferentialCalibrationConfig(LIAInstrumentConfig):
     """Parameters for DifferentialCalibration: find a heater-voltage (PSU
     ch1/ch3) operating point where the LIA's demodulated X output is both
@@ -440,6 +485,47 @@ class OperatingPointSweepConfig(LIAInstrumentConfig, DeviceInfoConfig):
 
 
 @dataclass
+class LambdaEstimationConfig(LIAInstrumentConfig, DeviceInfoConfig):
+    """Parameters for LambdaEstimation: the channel-length modulation
+    parameter lambda of both transistors from their output characteristic.
+
+    ``heater_voltages`` and ``lia_offsets`` are paired: point k is heater
+    ``heater_voltages[k]`` (PSU ch1/ch3) at gate ``lia_offsets[k]`` (the
+    SR860 DC offset). At every point, SCU1 and SCU2 are each stepped
+    linearly from ``scu_start`` by ``scu_step`` towards ``scu_stop`` (the
+    other one held at its baseline ``v_scu1``/``v_scu2``). A sweep stops
+    early after the first point whose current exceeds ``current_max`` or
+    whose drain-source voltage ``V_DS = V_SCU - I * series_resistance``
+    exceeds ``vds_max``, so that no point drives more current or drain
+    voltage than intended. ``current_max`` must be below ``scu_compliance``.
+
+    lambda is fitted per point and transistor to the points with
+    ``V_DS >= fit_vds_min`` (saturation): ``I_D = I_0 (1 + lambda V_DS)``,
+    so ``lambda = slope / I_0`` and ``r_o = 1 / slope``. A curve with fewer
+    than ``fit_min_points`` such points is reported as not saturated.
+    """
+
+    heater_voltages: list[float] = field(default_factory=lambda: [2.5, 3.1, 3.1, 3.1])
+    lia_offsets: list[float] = field(default_factory=lambda: [0.975, 0.80, 0.85, 0.975])
+    scu_start: float = 1.0
+    scu_stop: float = 10.0
+    scu_step: float = 0.1
+    vds_max: float = 3.5
+    current_max: float = 25e-6
+    series_resistance: float = 330e3
+    fit_vds_min: float = 0.5
+    fit_min_points: int = 5
+    heater_settle: float = 120.0
+    offset_settle: float = 10.0
+    point_settle: float = 0.5
+    session_folder: str | None = None
+    amplitude: float = 0.0
+    scu_compliance: float = 30e-6
+    v_scu1: float = 3.0
+    v_scu2: float = 3.0
+
+
+@dataclass
 class OperatingPointOffsetSweepConfig(LIAInstrumentConfig):
     """Parameters for OperatingPointOffsetSweep: locate the GMOS's optimal LIA
     DC reference offset at a fixed SCU bias.
@@ -597,6 +683,11 @@ class NoiseSpectrumConfig(DeviceInfoConfig):
     # capture is aborted (bias de-energized) and the readings are written to
     # ``compliance_abort.txt`` in the session folder for debugging.
     compliance_abort_fraction: float = 0.9
+    # Cutoff (Hz) of the SCUs' internal output low-pass filter, applied to
+    # both SCUs with the automatic filter off (B2962A range 3.18 Hz to
+    # 31.8 kHz). ``None`` leaves the instrument setting as it is (after *RST:
+    # filter on, automatic). The readback is recorded in the preamble.
+    scu_filter_hz: float | None = None
 
     channel: int = 4
     coupling: str = "DC"

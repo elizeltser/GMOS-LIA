@@ -12,6 +12,10 @@
 # Old hand-made archives (the viewer builds its own zips)
 *.zip
 
+# NumPy binary arrays (results are saved as CSV; these cannot be viewed)
+*.npy
+*.npz
+
 # Plots that are not in a folder (directly under the plots root)
 /Plots/*.png
 

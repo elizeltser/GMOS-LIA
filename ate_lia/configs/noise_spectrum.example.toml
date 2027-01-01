@@ -69,6 +69,7 @@ gate_voltage = 0.995        # V, LIA DC offset (SOFF) -> GMOS gate voltage
 lia_amplitude = 0.0         # V, LIA sine amplitude (SLVL); 0 for a passive
                              # noise capture (see note above)
 startup_settle = 60.0       # s, let the bias settle before the scope digitize
+# scu_filter_hz = 3.18      # SCU output low-pass cutoff (Hz, 3.18-31800, auto off); omit to keep the instrument setting
 compliance_abort_fraction = 0.9  # abort (and write compliance_abort.txt) if either
                              # SCU's |I| >= this fraction of scu_compliance after settle
 amplifier_gain = 100.0      # V/V, external SR560 gain; documented only (see note above)

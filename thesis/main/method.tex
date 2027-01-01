@@ -23,8 +23,8 @@ Both transistors are connected in the 3T configuration of
 Figure~\ref{fig:differential_3t}. Their gates are tied together and driven by
 the sine output of the lock-in amplifier. The \gls{dc} offset of this output
 sets the gate bias $V_G$, and its amplitude sets the gate excitation $v_g$.
-The amplitude was 5~mV rms in all gas measurements, as set on the lock-in
-amplifier~\cite{srs_sr860}. The peak amplitude $v_g$ is therefore about
+The amplitude was 5~mV rms in all gas measurements, as set on the lock-in amplifier~\cite{srs_sr860}.
+The peak amplitude $v_g$ is therefore about
 7.1~mV. At 300~K, $nV_T$ is about 35~mV, and it is larger at the
 temperature of the pixel. The ratio~\eqref{eq:small_signal_ratio} is
 therefore at most about 0.1, and the small-signal
@@ -46,7 +46,7 @@ lower by the drop across $R_s$, $V_{\mathrm{DS}} = V_{\mathrm{DD}} - I_D R_s$,
 about 0.5~V at 8~$\mu$A. The value of $R_s$ satisfies the upper bound~\eqref{eq:Rs_upper} at
 the drain current of about 8~$\mu$A used in this work.
 % TODO (examiner): with nV_T = 35 mV and v_g = 7.1 mV peak, g_m v_g is about 1.6 uA, and eq. Rs_upper gives about 314 kOhm at 300 K and about 325 kOhm at 400 K. Both are below 330 kOhm. State I_D,max over the heater range and revise the claim that R_s satisfies the bound.
-current is also the quantity from which the transconductance
+The drain current is also the quantity from which the transconductance
 $g_m = I_D/(nV_T)$ of~\eqref{eq:small_signal_params} follows. It is used to
 verify that the two transistors carry similar currents. Because each drain
 has its own source-measure unit, the two drain supplies can be set
@@ -144,32 +144,52 @@ in Section~\ref{sec:calibration}.
 
 \section{Choice of the Modulation Frequency}
 \label{sec:freq_choice}
-According to Section~\ref{sec:noise_theory}, the sensitivity does not depend
-on the modulation frequency, and the frequency is chosen where the noise
-density at the input of the demodulator is lowest. The noise spectrum was
-therefore measured with the gate excitation switched off and the filters
-bypassed. The output of the preamplifier was sampled at 50~kS/s for 120~s.
-Its amplitude spectral density was computed and referred to the input. The model
-of~\eqref{eq:noise_model} was fitted to the bins that are free of
-interference lines, which gives the flicker coefficient $A_f$, the white noise
-density $e_w$ and the corner frequency $f_c$. The modulation frequency was
-then placed above $f_c$, in a band free of the 50~Hz mains line and its
-harmonics. The band must also lie inside the pass band of the preamplifier
-filters. The corner of the demodulator low-pass filter, $1/(2\pi\tau)$, must
-be far below the modulation frequency, so that the $2f_{\mathrm{ref}}$ term
-is suppressed. Two such bands were used, and the measurements were made at
-518~Hz and at 224~Hz. The measured spectrum is presented in
+According to Section~\ref{sec:noise_theory}, the modulation frequency is
+chosen where the ratio of the drain signal to the noise density at the input
+of the demodulator is highest. Both quantities were measured at the operating
+point at the output of the preamplifier, which was \gls{dc}-coupled with its
+filters bypassed, and digitized with an oscilloscope.
+
+The noise was measured with the gate excitation switched off. Three
+recordings cover the band: six consecutive records of 200~s at 2~kS/s below
+20~Hz, a record of 120~s at 50~kS/s from 20~Hz to 2~kHz, and a record of
+16~s at 500~kS/s above 2~kHz. The amplitude spectral density of each
+recording was computed with Welch's method and referred to the input. It was
+reduced to the median in logarithmically spaced bins, from which the bins
+at the 50~Hz mains line, its harmonics and other narrow interference lines
+were excluded. The measurement was repeated with the gate at 0~V, where the
+transistors do not conduct, to separate the noise of the transistors from
+the noise of the setup.
+
+The response of the drain node was measured with a gate excitation of 1~mV
+at frequencies from 37~Hz to 90~kHz, as the amplitude of the preamplifier
+output at the excitation frequency. It is expressed as $|H(f)|$, normalized
+to its value at low frequency. The noise spectrum divided by $|H(f)|$ is
+referred to the drain current before the pole of~\eqref{eq:drain_pole}, and
+the model of~\eqref{eq:noise_model} was fitted to it, which gives the
+flicker coefficient $A_f$, the white noise density $e_w$ and the corner
+frequency $f_c$. At a fixed \gls{enbw}, the signal-to-noise ratio of the
+demodulated output is proportional to $|H(f_{\mathrm{ref}})|/e_n(f_{\mathrm{ref}})$,
+where $e_n$ is the noise density as measured, and this ratio was evaluated
+at candidate modulation frequencies.
+
+The modulation frequency must also lie in a band free of the mains
+harmonics and inside the pass band of the preamplifier filters. The corner
+of the demodulator low-pass filter, $1/(2\pi\tau)$, must be far below the
+modulation frequency, so that the $2f_{\mathrm{ref}}$ term is suppressed.
+The gas measurements of Chapter~\ref{ch:results} were made at 518~Hz and at
+224~Hz. The measured spectrum and response are presented in
 Chapter~\ref{ch:results}.
+% TODO (author): 518 and 224 Hz were chosen before the spectrum of Section res_noise was measured (on the previous die); state how they were chosen.
 The transistors were biased at the operating point during this
 measurement, so the spectrum contains the noise of the transistors, of
 $R_s$ and of the preamplifier. The input noise of the preamplifier,
 4~nV/$\sqrt{\text{Hz}}$ according to its specification, is far below the
 thermal noise of $R_s$ and the channel noise of the transistors estimated in
-Section~\ref{sec:noise_theory}. The measured spectrum is therefore set by
-the sensor and its load resistors, and it also shows the interference lines
-of the setup.
+Section~\ref{sec:noise_theory}. The preamplifier therefore adds a negligible
+part, and the noise of the setup that is not caused by the transistors is
+given by the measurement with the gate at 0~V.
 % TODO: cite the SR560 input noise specification (4 nV/sqrt(Hz) at 1 kHz) from its manual.
-% TODO (author): remeasured on 2026-12-19 (Section res_noise). The model eq. noise_model does not describe the new spectrum (no white floor below the roll-off near 4 kHz), so the sentence on fitting A_f, e_w and f_c and on placing f_ref above f_c describes the plan, not the outcome. Decide how to phrase the selection criterion.
 % TODO (examiner): with the excitation off, this spectrum cannot show the multiplicative noise of Section noise_theory. Consider a noise measurement of X and Y with the carrier on at the operating point.
 
 \section{Calibration and Drift}
