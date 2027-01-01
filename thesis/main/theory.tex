@@ -4,10 +4,10 @@ This chapter follows the gas signal from the catalytic reaction on the active
 pixel to the output of the lock-in amplifier. The reaction heat changes the
 transconductance of the sensing transistor. The gate excitation turns this
 change into a voltage, and synchronous detection extracts it. The chapter
-then treats the matching of the active and the blind pixel and the noise that
+then treats the matching between the two pixels, followed by the noise that
 limits the measurement. The resulting expressions set the design variables of
-the readout. These are the gate bias and excitation, the load resistor, the
-modulation frequency, and the detection bandwidth.
+the readout. These are the gate bias, the excitation amplitude, the load
+resistor, the modulation frequency, and the detection bandwidth.
 
 \section{Catalytic Reaction and Heat Release}
 \label{sec:kinetics}
@@ -20,8 +20,9 @@ On the active pixel, ethylene is oxidized on the Pd--Pt catalyst,
 \end{equation}
 where $\Delta H_c$ is the enthalpy of combustion~\cite{ashkar2025pdpt}.
 The reaction follows the Lang\-muir--Hin\-shel\-wood mechanism, in which both
-ethylene and oxygen adsorb on the catalyst before they react. The rate per
-unit area is
+ethylene and oxygen adsorb on the catalyst before they
+react~\cite{ackelid1996ethylene}. With both species competing for the same
+sites, the rate per unit area is~\cite{chorkendorff2003concepts}
 \begin{equation}
   r = \frac{k_r K_{\mathrm{E}} P_{\mathrm{E}} K_{\mathrm{O}} P_{\mathrm{O}}}
            {\left(1 + K_{\mathrm{E}} P_{\mathrm{E}} + K_{\mathrm{O}} P_{\mathrm{O}}\right)^2},
@@ -31,7 +32,7 @@ where $P_{\mathrm{E}}$ and $P_{\mathrm{O}}$ are the partial pressures of
 ethylene and oxygen, $K_{\mathrm{E}}$ and $K_{\mathrm{O}}$ are their
 adsorption equilibrium constants, and $k_r$ is the rate constant of the
 surface reaction.
-% TODO: cite a reference for the Langmuir--Hinshelwood rate law
+% TODO (author): verify against the full texts (both paywalled, not read): the competitive Langmuir-Hinshelwood rate law in chorkendorff2003concepts (chapter on the kinetics of surface reactions; add the page), and the LH fit of ethylene oxidation on Pt in ackelid1996ethylene (seen only in a summary of its abstract).
 In air, the catalyst is saturated with oxygen, $K_{\mathrm{O}}P_{\mathrm{O}} \gg 1$.
 At trace concentrations, $K_{\mathrm{E}}P_{\mathrm{E}} \ll
 K_{\mathrm{O}}P_{\mathrm{O}}$ also holds, and~\eqref{eq:lh_rate} reduces to a
@@ -49,7 +50,11 @@ activation energy of the surface reaction with the adsorption enthalpies
 contained in $K_{\mathrm{E}}$ and $K_{\mathrm{O}}$. For ethylene on the Pd--Pt catalyst of the
 \gls{gmos}, $E_a = 29.7 \pm 1.1$~kJ/mol, lower than the 35.5~kJ/mol of Pt
 and the 50.8~kJ/mol of Pd~\cite{ashkar2025pdpt}.
-% TODO: cite a source for oxygen saturation of the Pd-Pt surface at trace ethylene (self-poisoning of Pt by ethylene is reported in the literature)
+On polycrystalline Pt in excess oxygen, the measured reaction orders are $+1$
+in ethylene and $-1$ in oxygen, as this limit predicts. In ethylene excess,
+the orders change and ethylene inhibits its own
+adsorption~\cite{ackelid1996ethylene}.
+% TODO (author): ackelid1996ethylene covers Pt, not Pd-Pt, and its orders were taken from a summary of the abstract; check them in the full text. No source was found for oxygen saturation of a Pd-Pt surface.
 
 The overall rate is limited either by the surface reaction or by the
 transport of the gas to the surface. Below the light-off temperature
@@ -104,13 +109,6 @@ Section~\ref{sec:why_gate}. Both are much faster than the transport of the
 gas in a measurement chamber. When the concentration around the sensor is
 changed in steps, the rise of the response is therefore set by the gas
 transport and not by the kinetics.
-
-% ---------------------------------------------------------------------------
-% Material moved from intro.tex on 2026-11-28, when the introduction was
-% shortened, and moved from method.tex to this chapter on 2026-12-04.
-% Kept as written; to be revised.
-% ---------------------------------------------------------------------------
-
 
 \section{Readout Configuration}
 \label{sec:readout_config}
@@ -212,7 +210,7 @@ In the proposed readout, the gas response is carried by the small-signal
 response of the transistor to the gate excitation. In subthreshold, with
 $V_{\mathrm{DS}} > 3V_T$ and channel-length modulation included as a factor
 $(1 + \lambda V_{\mathrm{DS}})$, the small-signal parameters follow
-from~\eqref{eq:subthreshold_current}~\cite{zviagintsev2017air}:
+from~\eqref{eq:subthreshold_current}~\cite{zviagintsev2017air,zviagintsev2017ted}:
 \begin{equation}
   g_m = \frac{\partial I_D}{\partial V_{\mathrm{GS}}} = \frac{I_D}{nV_T},
   \qquad
@@ -232,7 +230,7 @@ $R_s$, the drain-voltage signal is
 \end{equation}
 where the approximation uses $R_s \ll r_o$ from~\eqref{eq:bias_condition}.
 This is the opposite limit to the voltage readout analyzed
-in~\cite{zviagintsev2017air}, in which the transistor is biased by a current
+in~\cite{zviagintsev2017air,zviagintsev2017ted}, in which the transistor is biased by a current
 source with an output resistance much larger than $r_o$, so that the signal
 scales with $r_o$ instead of $R_s$.
 
@@ -425,21 +423,86 @@ $v_g \ll nV_T$, and the load resistor by~\eqref{eq:Rs_upper}.
 \label{sec:enbw}
 The noise in the demodulated output is set by the noise density at the
 input of the lock-in amplifier around $f_{\mathrm{ref}}$ and by the
-\gls{enbw} of the low-pass filter. For a cascade of
-identical RC stages of time constant $\tau$, the \gls{enbw} is $1/(4\tau)$,
-$1/(8\tau)$, $3/(32\tau)$ and $5/(64\tau)$ for filter slopes of 6, 12, 18 and
-24~dB/oct, respectively~\cite{srs_sr860}. For white noise of density $e_n$
+\gls{enbw} of the low-pass filter. For white noise of density $e_n$
 at the input, the rms noise of $X$ is approximately
-$e_n\sqrt{\mathrm{ENBW}}$~\cite{srs_sr860}. A longer time constant lowers the
-noise but slows the response. A single RC stage requires about five time
-constants to settle~\cite{srs_sr860}, and a cascade of stages settles more
-slowly. Steeper slopes reject interference
+$e_n\sqrt{\mathrm{ENBW}}$~\cite{srs_sr860}. For a cascade of identical RC
+stages, the \gls{enbw} depends on the time constant $\tau$ and on the number
+of stages, as listed in Table~\ref{tab:enbw}~\cite{srs_sr860}.
+
+The table also gives the values for the time constant of 300~ms used in
+Chapter~\ref{ch:method}. The rms noise is estimated for the white floor of
+the differential readout at the operating point of that chapter, with
+$I_D \approx 8~\mu$A and $R_s = 330$~k$\Omega$ at 300~K. At each drain, the
+shot noise of the transistor, $\sqrt{2qI_D}\,R_s \approx
+0.53~\mu\text{V}/\sqrt{\text{Hz}}$, is larger than the Johnson noise of the
+load resistor, $\sqrt{4k_BTR_s} \approx 74~\text{nV}/\sqrt{\text{Hz}}$. Both
+terms are discussed in Section~\ref{sec:noise_theory}. The noise of the two
+drains is uncorrelated, so their difference has
+$e_n \approx 0.75~\mu\text{V}/\sqrt{\text{Hz}}$.
+
+\begin{table}[H]
+  \centering
+  \caption[Equivalent noise bandwidth of the lock-in low-pass filter]{Noise
+    bandwidth, settling time and estimated rms noise of $X$ for a cascade of
+    identical RC stages of time constant $\tau$. The last two columns are
+    for $\tau = 300$~ms and
+    $e_n \approx 0.75~\mu\text{V}/\sqrt{\text{Hz}}$. The \gls{enbw} and the
+    settling time to within 1\% of the final value are taken
+    from~\cite{srs_sr860}.}
+  \label{tab:enbw}
+  \begin{tabular}{cccccc}
+    \toprule
+    Slope    & Stages & \gls{enbw} & Settling & \gls{enbw} at 300~ms & rms noise of $X$ \\
+    (dB/oct) &        &            & time     & (Hz)                 & ($\mu$V)         \\
+    \midrule
+    6  & 1 & $1/(4\tau)$   & $4.6\,\tau$  & 0.83 & 0.69 \\
+    12 & 2 & $1/(8\tau)$   & $6.6\,\tau$  & 0.42 & 0.49 \\
+    18 & 3 & $3/(32\tau)$  & $8.4\,\tau$  & 0.31 & 0.42 \\
+    24 & 4 & $5/(64\tau)$  & $10.0\,\tau$ & 0.26 & 0.39 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+% TODO (author): the values hold for the RC filter. With the advanced filter of the SR860 switched on, time constants up to 3 s use a Gaussian filter with a larger noise bandwidth (0.81 instead of 0.5 of 1/(2 pi tau) for four stages, about 0.43 Hz at 300 ms) and a shorter settling time (7.1 tau). State which filter was used in the measurements; Section method also quotes 0.26 Hz.
+% TODO (author): the rms noise column uses the white floor only. The measured window noise of 0.74 uV in Chapter results is of the same order; compare them once the operating point and the filter are confirmed.
+
+A longer time constant lowers the noise but slows the response. A cascade of
+stages settles more slowly than a single stage, as the settling times in
+Table~\ref{tab:enbw} show. Steeper slopes reject interference
 close to $f_{\mathrm{ref}}$ with a shorter time constant than a single
 stage~\cite{srs_sr860}.
 
 \subsection{Information in the Quadrature Output}
 \label{sec:quadrature}
-% TODO (pending author review): what Y at the gate carrier contains (electrical phase of the drain node, phase difference between the mismatch and the signal phasors) and where the reaction dynamics appear (envelope of R(t)). Draft argument in the reply of 2026-12-04. Heater and dual modulation are in the future-work section of Chapter~\ref{ch:conclusion}.
+In the gate-modulated readout, every component of the drain signal is
+produced by the gate excitation at $f_{\mathrm{ref}}$. Its phase is
+therefore set by the electrical path from the gate to the lock-in input, and
+not by the thermal or chemical response of the pixel. The gas changes $g_m$
+over seconds, much more slowly than one period of the carrier. It changes
+the amplitude of the carrier but not its phase, so the reaction dynamics
+appear in the time evolution of the output and not in its phase. Two
+electrical effects place signal in the quadrature output $Y$. The
+gate-drain capacitance $C_{gd}$ injects a displacement current
+$C_{gd}\,\mathrm{d}v_g/\mathrm{d}t$, which is $90^\circ$ out of phase with
+$g_m v_g$. The load resistor and the capacitance $C_d$ of the drain node form
+a pole that delays the drain signal by
+$\arctan(\omega_{\mathrm{ref}} R_s C_d)$. Both effects differ slightly
+between the two pixels. The static mismatch baseline
+of~\eqref{eq:diff_current_ac} is therefore a phasor with an in-phase and a
+quadrature component.
+
+The gas response lies along a fixed direction in the $(X, Y)$ plane, set by
+the phase of the drain node. The mismatch baseline generally points in
+another direction. The magnitude $R$ adds the two phasors before the
+magnitude is taken. When the response is small compared with the baseline,
+$R$ follows only its projection on the direction of the baseline, and the
+apparent sensitivity depends on the angle between them. This dependence is
+removed by subtracting the baseline phasor $(X_0, Y_0)$, measured before the
+gas is introduced, and projecting the change onto the direction of the gas
+response. The angle of the response also serves as a diagnostic of the
+operating point. It depends on $R_s$, $r_o$ and $C_d$. A change of the angle
+during a measurement indicates that the drain node has changed, for example
+because $V_{\mathrm{DS}}$ approaches $3V_T$ and $r_o$ falls.
+% TODO (author): draft of 2026-12-14 from the discussion in previous_work/ (Gemini, Imaginary_Channel_Analysis.docx). Not adopted from that discussion: phase-based gas fingerprinting, adsorption time constants and humidity read from Y. At the gate carrier the reaction and the membrane are much slower than one period, so they cannot shift the phase. They belong to heater modulation (future work, Chapter conclusion). Check the angle between the baseline and the response in the recorded X and Y.
 
 \section{Differential Detection and Matching}
 \label{sec:matching}
@@ -460,7 +523,7 @@ small-signal drain voltages of the two pixels, $i_{d,\mathrm{active}}$ and
 $i_{d,\mathrm{blind}}$ their small-signal drain currents, and $R_s$ is the
 load resistor.
 Sensing in differential mode suppresses the residual common-mode noise and
-thermal effects experienced by both transistors, leaving behind only the
+thermal effects experienced by both transistors~\cite{zviagintsev2017ted}, leaving behind only the
 voltage change attributable to the catalytic reaction on the active pixel.
 
 The cancellation in~\eqref{eq:diff_temperature} assumes identical pixels.

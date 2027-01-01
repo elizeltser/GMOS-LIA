@@ -60,7 +60,8 @@ suspended over a cavity and is attached to the die only by thin holding arms,
 so that heat leaves the membrane mainly through the arms and the surrounding
 air~\cite{avraham2020part2}. The transistor is therefore thermally isolated
 from the die. Each pixel also carries an embedded tungsten heating
-resistor~\cite{avraham2020part2,avraham2024part4} and, on its top surface, a
+resistor~\cite{avraham2020part2,avraham2024part4}, designed for a resistance
+of 600~$\Omega$ at room temperature~\cite{goikhman2023part3}, and, on its top surface, a
 catalytic layer of metal nanoparticles such as Pt, Pd, or bimetallic
 Pd-Pt~\cite{shlenkevitch2020part1,ashkar2025pdpt}. The die used in this
 work is the one described in~\cite{ashkar2025pdpt}. It measures
@@ -91,12 +92,11 @@ one blind pixel and reads the difference between them.
     section of an active pixel (left) and a blind pixel (right). The
     suspended stage carries the transistor and the heater and is held by two
     arms. Only the active pixel has a catalytic layer, on which ethylene is
-    oxidized and releases heat. Drawn from the mechanical model of the pixel
-    in ANSYS prepared in previous work of the group.}
+    oxidized and releases heat.}
   \label{fig:pixel_cross_section}
 \end{figure}
-% TODO (author): cite the paper in which the ANSYS mechanical model of the pixel was published, if any; confirm that the die micrograph is Figure 2 of ashkar2025pdpt
-% TODO: the heater (tungsten, about 600 ohm) and the TMOS made of 29 transistors in parallel are stated in the speaker notes of that presentation; add them here only with a citable source
+% TODO (author): cite the paper in which the ANSYS model of the pixel was published. Candidate: avraham2020part2, Figure 3 ("The 3D ANSYS model": stage with the tungsten heater, holding arms, frame; plate of 384 um). The ANSYS Fluent model of goikhman2023part3 is a plain cuboid and is not the source. (The die micrograph is confirmed as Figure 2 of ashkar2025pdpt.)
+% TODO: the TMOS made of 29 transistors in parallel is stated in the speaker notes of the proposal presentation; add it only with a citable source (none found in the group's papers)
 
 The \gls{gmos} detects gas through an exothermic combustion reaction on the
 catalytic layer. Catalysts are substances that speed up a reaction but are
@@ -160,40 +160,49 @@ the holding arms and both pixels share the ambient temperature.
 
 The temperature difference is read through the transistors, which are
 operated in the subthreshold region. There, the drain current
-is~\cite{goikhman2023part3}
+is~\cite{goikhman2023part3,zviagintsev2017ted}
 \begin{equation}
   I_{D} = I_0(T) \exp\left(\frac{V_{\mathrm{GS}} - V_{\mathrm{th}}(T)}{nV_T}\right)
           \left[1 - \exp\left(-\frac{V_{\mathrm{DS}}}{V_T}\right)\right],
   \label{eq:subthreshold_current}
 \end{equation}
-where $V_{\mathrm{GS}}$ and $V_{\mathrm{DS}}$ are the gate-source and
-drain-source voltages, $V_T = k_BT/q$ is the thermal voltage, and $n$ is the
-slope factor, which typically lies between 1.5 and 2.5.
-% TODO: source for the range of n
+where $V_{\mathrm{GS}}$ is the gate-source voltage, $V_{\mathrm{DS}}$ the
+drain-source voltage, and $V_T = k_BT/q$ the thermal voltage. The slope
+factor is $n = 1 + (C_s + C_{ss})/C_{\mathrm{ox}}$~\cite{zviagintsev2017ted}.
+Here $C_{\mathrm{ox}}$ is the gate-oxide capacitance per unit area, $C_s$ the
+capacitance of the depletion layer under the gate, and $C_{ss}$ that of the
+surface states, both also per unit area.
 The pre-exponential factor depends on temperature as
 \begin{equation}
   I_0(T) = \mu(T)\,C_{\mathrm{ox}}\frac{W}{L}(n-1)\left(\frac{k_BT}{q}\right)^2,
   \label{eq:I0_temperature}
 \end{equation}
-where $\mu(T)$ is the carrier mobility, $C_{\mathrm{ox}}$ is the gate-oxide
-capacitance per unit area, and $W/L$ is the aspect ratio of the transistor.
-Temperature thus enters the drain current through $\mu(T)$,
-$V_{\mathrm{th}}(T)$, and $V_T$. The fractional current change is related to
-a temperature perturbation by $\Delta I/I = \alpha_T\,\Delta T$, where the
-thermal sensitivity coefficient is
+where $\mu(T)$ is the carrier mobility and $W/L$ is the aspect ratio of the
+transistor. Temperature thus enters the drain current through $\mu(T)$,
+$V_{\mathrm{th}}(T)$, and $V_T$. With a mobility $\mu(T) = \mu_0 (T_0/T)^2$,
+$I_0$ in~\eqref{eq:I0_temperature} becomes independent of temperature. For
+$V_{\mathrm{DS}} > 3V_T$, the bracketed term in~\eqref{eq:subthreshold_current}
+is close to unity. The drain current then reduces
+to~\cite{zviagintsev2017air,zviagintsev2017ted}
+\begin{equation}
+  I_D = I_0 \exp\left(\frac{V_{\mathrm{GS}} - V_{\mathrm{th}}(T)}{nV_T}\right),
+  \label{eq:subthreshold_simple}
+\end{equation}
+in which temperature appears only in the exponent. The fractional current
+change is related to a temperature perturbation by
+$\Delta I/I = \alpha_T\,\Delta T$, where the thermal sensitivity coefficient
+follows from~\eqref{eq:subthreshold_simple} as~\cite{zviagintsev2017ted}
 \begin{equation}
   \alpha_T = \frac{\partial \ln I_D}{\partial T}
            = -\frac{1}{nV_T}\left[\frac{\mathrm{d}V_{\mathrm{th}}}{\mathrm{d}T}
              + \frac{V_{\mathrm{GS}} - V_{\mathrm{th}}}{T}\right].
   \label{eq:alpha_T}
 \end{equation}
-This form assumes a mobility $\mu(T) = \mu_0 (T_0/T)^2$, which makes $I_0$ in
-\eqref{eq:I0_temperature} independent of temperature, and
-$V_{\mathrm{DS}} > 3V_T$, so that the bracketed term in
-\eqref{eq:subthreshold_current} is close to unity~\cite{zviagintsev2017air}.
 In subthreshold, $V_{\mathrm{GS}} < V_{\mathrm{th}}$ and
 $\mathrm{d}V_{\mathrm{th}}/\mathrm{d}T < 0$, so $\alpha_T$ is positive: the
-drain current increases with temperature.
+drain current increases with temperature. The coefficient does not depend on
+the drain current, and it grows as the gate bias moves deeper into
+subthreshold~\cite{zviagintsev2017ted}.
 
 \section{Readout of the GMOS Sensor in Previous Work}
 \label{sec:prev_readout}
@@ -232,8 +241,9 @@ network was proposed to compensate drift in real time~\cite{tinyml2025drift}.
 In all of these schemes, the gas signal is a slow change of a \gls{dc} level.
 In this frequency range, the flicker noise of the transistors, amplifier
 offsets, and slow thermal drift are largest, and flicker noise is the
-dominant noise in this measurement method.
-% TODO: add a literature source for flicker noise being dominant; the measurement of this work (Section res_noise: flicker noise from below 0.1 Hz up to its corner at about 0.6 kHz) supports it for this readout.
+dominant noise in this measurement method. In a micromachined subthreshold
+transistor of the same kind, the flicker noise exceeds the shot noise below a
+corner frequency of about 200~Hz~\cite{zviagintsev2017ted}.
 The noise spectrum of the readout used in this work, including the extent of
 its flicker-noise region, is reported in Section~\ref{sec:res_noise}.
 With these readouts, ethylene was measured at concentrations of
@@ -310,9 +320,11 @@ Gate modulation has two costs. First, the gas does not modulate the carrier
 directly. The reaction heat changes the transconductance slowly, and this
 change appears as a slow variation of the amplitude of the carrier. Every
 other slow fluctuation of the transconductance appears in the same way. In
-subthreshold, $g_m = I_D/(nV_T)$, so the low-frequency fluctuations of the
-drain current, including the flicker noise of the transistor itself, move
-$g_m$ by the same relative amount. These multiplicative fluctuations are not
+subthreshold, $g_m = I_D/(nV_T)$, so that $\Delta g_m/g_m = \Delta I_D/I_D$.
+Any slow fluctuation of the drain current, including the flicker noise of
+the transistor itself, therefore changes $g_m$ by the same fraction and
+modulates the amplitude of the carrier in the same way as the gas response.
+These multiplicative fluctuations are not
 rejected by the lock-in detection, as shown in
 Section~\ref{sec:noise_theory}. The active--blind pair cancels only the
 part of them that is common to both pixels. The flicker noise of the two transistors
@@ -330,8 +342,13 @@ $f^{-\gamma}$, where $0.8 \leq \gamma \leq 1.2$. It is the dominant noise
 component in low-frequency measurements, where it is considerably higher
 than the white thermal noise, and it increases as \gls{cmos} devices are
 scaled down. It degrades the \gls{snr} of \gls{cmos}-based sensors such as
-\gls{ir} and image sensors.
-% TODO: cite a flicker-noise reference for the PSD exponent range and the scaling trend
+\gls{ir} and image sensors. In a subthreshold transistor, the current-noise
+\gls{psd} of the flicker noise is proportional to $I_D^2/(C_{\mathrm{ox}}WLf)$,
+so it grows with the drain current and falls with the gate area. In a
+micromachined \gls{cmos}-\gls{soi} transistor used as an uncooled \gls{ir}
+sensor, it exceeds the shot noise below about 200~Hz at a drain current of
+about 1~$\mu$A~\cite{zviagintsev2017ted}.
+% TODO: cite a flicker-noise reference for the PSD exponent range (0.8-1.2), the scaling trend and image sensors. Candidate, not yet read: Nemirovsky, Corcos, Brouk, Nemirovsky, Chaudhry, "1/f noise in advanced CMOS transistors", IEEE Instrum. Meas. Mag. 14(1):14-22, 2011, doi 10.1109/MIM.2011.5704805 (cited as [19] in zviagintsev2017ted for the TMOS noise model)
 
 A lock-in amplifier measures a low-amplitude \gls{ac} signal in the presence
 of strong background noise by phase-sensitive detection~\cite{srs_aboutlias}. A periodic reference

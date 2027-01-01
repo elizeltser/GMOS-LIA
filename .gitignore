@@ -1,6 +1,6 @@
 # Project specific files
 Plots/
-Results/
+Results
 run_experiment.sh
 # NumPy binary arrays: results are saved as CSV (settings preamble, then data)
 *.npy
